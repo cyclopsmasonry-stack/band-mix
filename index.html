@@ -34,6 +34,12 @@ body{font-family:Segoe UI,Arial,sans-serif;background:#14171c;color:#eee;margin:
 .thumb:after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-2px;background:#222}
 .thumb.drag{background:#fff}
 .db{text-align:center;font-family:Consolas,monospace;font-size:14px;padding:2px 0;color:#ddd}
+.grow{display:none;gap:4px;align-items:center;margin:2px 0;width:100%}
+.grow button{flex:1;font-size:20px!important;padding:8px 0!important;margin:0!important;background:#3a4a2a!important}
+.grow span{flex:1.3;text-align:center;font-size:14px;color:#e0b030;font-weight:600}
+#strips.gm .strip:not(.master) .mutebtn{display:none}
+#strips.gm .grow{display:flex}
+#btnGainMode.on{background:#e0b030!important;color:#111!important}
 .mutebtn{font-size:15px!important;padding:10px 0!important;margin:2px 0!important;width:100%!important;background:#2a303a!important}
 .mutebtn.on{background:#c0392b!important}
 .rv{display:flex;align-items:center;gap:4px;font-size:11px;color:#9ab;height:30px}
@@ -43,6 +49,13 @@ body{font-family:Segoe UI,Arial,sans-serif;background:#14171c;color:#eee;margin:
 #rotate{display:none;text-align:center;font-size:13px;color:#ffd479;padding:2px}
 @media (orientation:portrait){#rotate{display:block}}
 #mixmsg{padding:6px 10px;color:#ffb3a8;font-size:13px}
+#tab-guide{display:none;padding:14px 18px 60px;max-width:900px;margin:auto;font-size:20px;line-height:1.45}
+#tab-guide h2{font-size:26px;margin:22px 0 6px;color:#7fb0ff}
+#tab-guide ol,#tab-guide ul{padding-left:26px}
+#tab-guide li{margin:6px 0}
+#tab-guide .box{background:#1f242c;border-radius:10px;padding:12px 16px;margin:10px 0}
+#tab-guide .warn{background:#3a2a14;color:#ffd479}
+.meter .tgt{position:absolute;z-index:2;left:0;right:0;bottom:70%;height:20%;background:rgba(255,255,255,.10);border-top:2px solid #e0b030;border-bottom:2px solid #e0b030;pointer-events:none}
 h1{margin:0 0 4px}
 .card{background:#1f242c;border-radius:10px;padding:16px;margin:14px 0}
 button{font-size:22px;padding:16px 28px;margin:6px 8px 6px 0;border:0;border-radius:10px;background:#2d7ff9;color:#fff;cursor:pointer}
@@ -58,10 +71,10 @@ td,th{border-bottom:1px solid #333;padding:6px 8px;text-align:left}
 #log{white-space:pre-wrap;font-family:Consolas,monospace;font-size:13px;background:#0c0e11;padding:10px;border-radius:6px;max-height:260px;overflow:auto}
 .note{color:#ffd479}.small{color:#aaa;font-size:14px}
 </style></head><body>
-<div id="bar"><button class="tab" id="tabMixer">Mixer</button><button class="tab on" id="tabSetup">Setup</button><span class="sp"></span><span id="dot"></span><span id="barStatus" class="small">Not connected</span><button id="btnFull" class="tab">Full screen</button></div>
+<div id="bar"><button class="tab" id="tabMixer">Mixer</button><button class="tab on" id="tabSetup">Setup</button><button class="tab" id="tabGuide">Show guide</button><button class="tab" id="btnGainMode">Gain</button><span class="sp"></span><span id="dot"></span><span id="barStatus" class="small">Not connected</span><button id="btnFull" class="tab">Full screen</button></div>
 <div id="tab-setup">
 <h1>Band Mix - Dec 6, 2026</h1>
-<div class="small">Page version 4</div>
+<div class="small">Page version 5</div>
 <div class="small">Offline page for Soundcraft Ui12 / Ui16 / Ui24R. Nothing here needs the internet.</div>
 
 <div class="card note">
@@ -81,8 +94,10 @@ Mixer IP: <input type="text" id="ip" value="10.10.1.1">
 
 <div class="card">
 <b>2.</b> Tick <b>Phantom +48V</b> only for condenser mics (it's off by default; it is applied when you press Apply mix).
-<table id="chtable"><tr><th>Ch</th><th>Name</th><th>Gain</th><th>Fader</th><th>High-pass</th><th>Reverb send</th><th>Phantom +48V</th></tr></table>
-<button id="btnApply" class="orange" disabled>Apply mix</button>
+Monitor speaker is on: <select id="monAux" style="font-size:18px;padding:6px;background:#111;color:#fff;border-radius:6px"><option value="1" selected>AUX 1</option><option value="2">AUX 2</option><option value="3">AUX 3</option><option value="4">AUX 4</option><option value="5">AUX 5</option><option value="6">AUX 6</option></select>
+<div style="overflow-x:auto"><table id="chtable"><tr><th>Ch</th><th>Name</th><th>Gain</th><th>Fader</th><th>HPF</th><th>EQ</th><th>Gate</th><th>Comp</th><th>Reverb</th><th>Monitor</th><th>+48V</th></tr></table></div>
+<button id="btnApply" class="orange" disabled>Apply outdoor show preset</button>
+<div class="small">Turn the powered speaker and monitor volume knobs <b>down</b> before pressing. It sets gain, high-pass, EQ, gate, compressor, pan (center), reverb sends, monitor sends and starting faders on channels 1-7, mutes the rest, master -10 dB, monitor -15 dB.</div>
 </div>
 
 <div class="card">
@@ -96,20 +111,90 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 <div class="small">There is no documented "create show" command for this mixer. This button tries saving the snapshot into the new show name, then checks the mixer's show list. If the mixer doesn't create the show, the page will say so, and nothing already on the mixer is overwritten. You would then create the show in the mixer's own page (Shows menu) and use Save snapshot.</div>
 </div>
 
-<div class="card"><b>Other settings (all channels 1-7 unless noted)</b>
-<ul id="applied" class="small">
-<li>Channels 1-7 unmuted. All other inputs muted. Master fader -10 dB. EQ turned on (not bypassed) so the high-pass works.</li>
-</ul>
-<b>Set by hand (the library can't set these):</b>
+<div class="card"><b>What the preset also does</b>
 <ul class="small">
-<li>Compressor on vocals (try ~3:1, slow-ish attack, 3-6 dB of reduction) and gate - the library has no dynamics controls.</li>
-<li>Reverb type / decay / FX parameters. This page only sets the sends and unmutes the reverb return.</li>
-<li>Pan, EQ bell bands, aux / monitor mixes, output routing.</li>
-<li>Phantom power for condenser mics (use the tick boxes above, or the mixer itself).</li>
+<li>Phantom power OFF on all channels (no condenser mics). Pan centered on 1-7 (one speaker = mono).</li>
+<li>Reverb: uses the mixer's reverb FX, return at 0 dB, not sent to the monitor. Other FX (delay, chorus, room) sends set to off on 1-7.</li>
+<li>Monitor (chosen AUX): sends are pre-fader, vocals forward, drums not in the monitor, monitor level starts at -15 dB.</li>
+<li>Gate only on the backing vocals, gentle (-12 dB, never fully closes). No gate on drums: one mic on the whole kit, a gate would chop cymbals.</li>
+</ul>
+<b>Set by hand (can't be set safely from this page):</b>
+<ul class="small">
+<li>Reverb sound: in the mixer's FX page pick a plate or hall with a short-to-medium decay (about 1.2-1.8 s). This page doesn't change FX parameters because their meaning differs per FX type.</li>
+<li>Monitor EQ / high-pass on the AUX output, master EQ and master compressor/limiter.</li>
+<li>Exact gain: the preset starts low on purpose. Raise it at line check (Show guide tab).</li>
 </ul></div>
 
 <div class="card"><b>Log</b><div id="log"></div></div>
 </div><!-- /tab-setup -->
+
+
+<div id="tab-guide">
+<h1 style="font-size:30px;margin:6px 0">Show guide</h1>
+<div class="box warn"><b>Golden rules:</b> speaker and monitor knobs DOWN before you touch anything. Change one thing at a time, in small steps. If something squeals, pull that fader down first, think second.</div>
+
+<h2>1. Before the band plays</h2>
+<ol>
+<li>Plug everything in. Powered speaker and monitor <b>volume knobs all the way down</b>, then power them on <b>last</b> (mixer first, speakers last).</li>
+<li>Phone: <b>Airplane mode ON, then Wi-Fi ON</b>, join the mixer's Wi-Fi.</li>
+<li>Open Band Mix from the home-screen icon. <b>Setup</b> tab, press <b>Connect</b>. Wait for "Connected".</li>
+<li>Check "Monitor speaker is on" matches the AUX output your monitor is plugged into (usually AUX 1).</li>
+<li>Press <b>Apply outdoor show preset</b>, say OK.</li>
+<li>Turn the powered speaker knob up to about <b>halfway</b> and the monitor knob to about <b>a quarter</b>.</li>
+</ol>
+
+<h2>2. Line check: set gain (most important step)</h2>
+<div class="box">Open the <b>Mixer</b> tab. Each channel has a meter next to its fader with a <b>yellow-outlined target band</b>. Goal: when that person plays or sings <b>as loud as they will in the show</b>, the meter jumps into the band (about -18 to -6, aim for -12). It should <b>never</b> hit the top.</div>
+<p>Tap the yellow <b>Gain</b> button at the top. Each channel's MUTE button turns into <b>&minus; &nbsp;28 dB&nbsp; +</b>. Each tap changes gain by <b>2 dB</b>. Tap <b>Gain</b> again when done to get the MUTE buttons back.</p>
+<ul>
+<li>Meter stays below the band at full volume: tap <b>+</b> once or twice, check again.</li>
+<li>Meter hits the top: tap <b>&minus;</b> once or twice, check again.</li>
+<li>In the band: <b>leave it</b>. Gain sets the level going <i>into</i> the mixer; the fader sets how loud it is in the mix. Don't use gain to make things louder in the mix.</li>
+</ul>
+<p>Order (one at a time, everyone else quiet):</p>
+<ol>
+<li><b>Drums</b> (ch 6): full kit groove, loudest part.</li>
+<li><b>Guitar</b> (ch 1): amp at show volume, loudest part. Turn the <b>amp</b> down if the stage is too loud, not the mixer.</li>
+<li><b>Keys</b> (ch 2) and <b>Keytar</b> (ch 7): keyboard volume knob at about 75%, play the loudest patch.</li>
+<li><b>Lead Vox</b> (ch 3), then <b>BV 1</b> (4), <b>BV 2</b> (5): sing the loudest chorus, mouth close to the mic.</li>
+</ol>
+<p>Starting gains are set low on purpose (vocals 28, guitar 18, drums 20, keys/keytar 5). Expect to raise vocals a bit.</p>
+
+<h2>3. Monitor check and feedback</h2>
+<ol>
+<li>Point the monitor at the singers, and keep mics <b>behind</b> the main speaker (speaker in front of the band line).</li>
+<li>Singers sing. Slowly turn the monitor up (monitor knob, or AUX level in the mixer page) until they hear themselves.</li>
+<li>If it starts to ring or squeal: <b>back off a little</b> and leave it there. That's your monitor ceiling.</li>
+<li>Monitor already has: lead vocal loudest, backing vocals, a little keys and guitar, <b>no drums, no reverb</b>.</li>
+</ol>
+
+<h2>4. Quick band mix</h2>
+<ol>
+<li>Play a song. Walk out front if you can.</li>
+<li>Bring the <b>master</b> up slowly from -10 until it's loud enough. The lead vocal should sit clearly on top.</li>
+<li>Outdoors there are no walls, so it will sound quieter and drier than indoors. That's normal. The preset already has a little reverb on vocals.</li>
+<li>Save it: <b>Setup &gt; Save as new show + snapshot</b> (or Save snapshot).</li>
+</ol>
+
+<h2>5. During the show: what to ride</h2>
+<ul>
+<li><b>Lead Vox fader</b> is the main one. Up a bit if words get lost, down if it pokes out.</li>
+<li><b>Guitar / Keys / Keytar</b> faders for solos: up 3-5 dB for the solo, back after.</li>
+<li>Talking between songs: lower the reverb or just leave it. <b>MUTE ALL</b> (master strip) for breaks.</li>
+</ul>
+
+<h2>6. If something goes wrong</h2>
+<ul>
+<li><b>Feedback (squeal/ring):</b> pull down the master or the channel that's ringing <b>right away</b>. Then lower the monitor a little, or move the singer/mic away from the speakers.</li>
+<li><b>Too quiet:</b> master fader up first. Then the powered speaker knob. Leave Gain mode off during the show.</li>
+<li><b>A channel is dead:</b> check its MUTE button (red = muted), the meter (no movement = cable/instrument problem), the instrument's own volume, then the cable.</li>
+<li><b>App says not connected:</b> check the phone is still on the mixer Wi-Fi with Airplane mode on, then Setup &gt; Connect. The mixer keeps playing even if the phone drops.</li>
+<li><b>Everything went weird:</b> load the snapshot "Band Mix Dec 6" in the mixer page (Shows &gt; Snapshots).</li>
+</ul>
+
+<h2>7. End of night</h2>
+<ol><li>Speakers <b>off first</b>, then the mixer.</li></ol>
+</div>
 
 <div id="tab-mixer">
 <div id="rotate">Turn your phone sideways for the best view.</div>
@@ -3620,18 +3705,40 @@ var ui=null, model=null, reverbBus=null;
 var SNAP = "Band Mix Dec 6";
 // per-channel plan
 var CH = [
- {n:1,name:"Guitar",  gain:22, fader:-3, hpf:80,  fx:-20, phantom:false, note:"amp mic or DI"},
- {n:2,name:"Keys",    gain:10, fader:-3, hpf:40,  fx:-20, phantom:false, note:"line level"},
- {n:3,name:"Lead Vox",gain:32, fader:0,  hpf:100, fx:-12, phantom:false, note:"lead vocal"},
- {n:4,name:"BV 1",    gain:32, fader:-4, hpf:100, fx:-14, phantom:false, note:"backing vocal"},
- {n:5,name:"BV 2",    gain:32, fader:-4, hpf:100, fx:-14, phantom:false, note:"backing vocal"},
- {n:6,name:"Drums",   gain:22, fader:-3, hpf:0,   fx:-30, phantom:false, note:"one overall mic"},
- {n:7,name:"Keytar",  gain:10, fader:-6, hpf:40,  fx:-20, phantom:false, note:"line level synth"}
+ {n:1,name:"Guitar",  gain:18, fader:-5, hpf:90,  eq:[[250,1.2,-2]],            gate:null, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-30, mon:-15, note:"electric guitar amp, dynamic mic (assumed)"},
+ {n:2,name:"Keys",    gain:5,  fader:-5, hpf:40,  eq:[[300,1.0,-1.5]],          gate:null, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keyboard mono out, line"},
+ {n:3,name:"Lead Vox",gain:28, fader:0,  hpf:100, eq:[[250,1.2,-2],[3000,1.0,1.5]], gate:null, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-14, mon:-3,  note:"lead vocal, dynamic mic"},
+ {n:4,name:"BV 1",    gain:28, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
+ {n:5,name:"BV 2",    gain:28, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
+ {n:6,name:"Drums",   gain:20, fader:-5, hpf:50,  eq:[[400,1.2,-3],[5000,1.0,1]],  gate:null, comp:{thr:-15,ratio:3,att:20,rel:120,mk:1}, fx:-30, mon:null, note:"one dynamic mic on the kit"},
+ {n:7,name:"Keytar",  gain:5,  fader:-8, hpf:80,  eq:[[300,1.0,-1]],            gate:null, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keytar, line"}
 ];
+var MONITOR_MASTER_DB = -15;
+// ---- converters for gate/compressor raw values (Soundcraft Ui web-app scaling, reverse-engineered by
+// rafavg77/soundcraft-ui24r-tools lib/converters.js, cross-checked with jonathanslenders/ui24r-client) ----
+function lin01(x){ return Math.max(0,Math.min(1,x)); }
+function invDesqr(d){ d=lin01(d); return 1-Math.sqrt(1-d); }
+function timeToVal(ms,min,factor){ return lin01(invDesqr(Math.log(ms/min)/Math.log(factor))); }
+var CONV={
+  gateThresh:function(db){return lin01((db+90)/96);},
+  gateDepth:function(db){return lin01((db+60)/60);},
+  gateAttack:function(ms){return timeToVal(ms,1,400);},
+  gateHold:function(ms){return timeToVal(ms,1,2000);},
+  gateRelease:function(ms){return timeToVal(ms,5,400);},
+  compThresh:function(db){return lin01((db+90)/96);},
+  compRatio:function(r){return lin01(1/r);},
+  compAttack:function(ms){return timeToVal(ms,1,400);},
+  compRelease:function(ms){return timeToVal(ms,10,200);},
+  compOutgain:function(db){return lin01((db+24)/72);}
+};
+function r4(x){return Math.round(x*10000)/10000;}
+function eqStr(c){ return c.eq.map(function(e){return (e[2]>0?'+':'')+e[2]+' dB @ '+(e[0]>=1000?(e[0]/1000)+'k':e[0])+'Hz';}).join(', '); }
+function gateStr(c){ return c.gate? ('on: '+c.gate.thr+' dB, depth '+c.gate.depth+' dB, hold '+c.gate.hold+' ms, rel '+c.gate.rel+' ms') : 'off'; }
+function compStr(c){ var k=c.comp; return k.ratio+':1 at '+k.thr+' dB, att '+k.att+' ms, rel '+k.rel+' ms, makeup '+(k.mk>0?'+':'')+k.mk+' dB'; }
 var MASTER_DB = -10;
 CH.forEach(function(c){
   var tr=document.createElement('tr');
-  tr.innerHTML='<td>'+c.n+'</td><td>'+c.name+' <span class="small">('+c.note+')</span></td><td>'+c.gain+' dB</td><td>'+(c.fader>0?'+':'')+c.fader+' dB</td><td>'+(c.hpf?c.hpf+' Hz':'unchanged')+'</td><td>'+c.fx+' dB</td><td><input type="checkbox" id="ph'+c.n+'"></td>';
+  tr.innerHTML='<td>'+c.n+'</td><td>'+c.name+' <span class="small">('+c.note+')</span></td><td>'+c.gain+' dB</td><td>'+(c.fader>0?'+':'')+c.fader+' dB</td><td>'+c.hpf+' Hz</td><td>'+eqStr(c)+'</td><td>'+gateStr(c)+'</td><td>'+compStr(c)+'</td><td>'+c.fx+' dB</td><td>'+(c.mon===null?'off':c.mon+' dB')+'</td><td><input type="checkbox" id="ph'+c.n+'"></td>';
   $('chtable').appendChild(tr);
 });
 function log(m,cls){var d=$('log');d.textContent+=m+"\n";d.scrollTop=d.scrollHeight;}
@@ -3715,44 +3822,76 @@ async function doConnect(){
 
 async function doApply(){
   if(!ui) return;
+  if(!model){ alert('Could not detect the mixer model yet, so gain cannot be set safely. Press Connect again, wait a few seconds, then retry.'); log('Apply stopped: mixer model unknown.'); return; }
+  if(!confirm('Apply the outdoor show preset to channels 1-7?\n\nTurn the powered speaker and the monitor volume DOWN first.\nThis replaces gain, EQ, gate, compressor, reverb and monitor settings on channels 1-7.')){ log('Apply cancelled.'); return; }
   $('btnApply').disabled=true;
-  log("--- Applying mix ---");
-  var inputs = 12;
-  try{ var caps=await first(ui.deviceInfo.capabilities$, 1500); if(caps&&caps.input) inputs=caps.input; }catch(e){}
-  // master first (safe level)
+  log("--- Applying outdoor show preset ("+model+") ---");
+  var caps=null; try{ caps=await first(ui.deviceInfo.capabilities$, 1500); }catch(e){}
+  var inputs=(caps&&caps.input)||12, fxCount=(caps&&caps.fx)||4, auxCount=(caps&&caps.aux)||4;
+  var mon=parseInt($('monAux').value,10)||1;
+  if(mon>auxCount){ alert('This mixer only has '+auxCount+' AUX outputs. Pick a lower AUX for the monitor.'); log('Apply stopped: AUX '+mon+' does not exist.'); $('btnApply').disabled=false; return; }
+  if(model==='ui12') log('  ! Ui12: only inputs 1-4 have mic preamps (5-6 are line inputs). BV 2 and Drums need mic inputs - check your wiring.');
   safe('master', function(){ ui.master.setFaderLevelDB(MASTER_DB); log("Master fader "+MASTER_DB+" dB"); });
-  // find reverb FX bus
-  var fxBus=null, fxCount=4;
-  try{ var c2=await first(ui.deviceInfo.capabilities$,1000); if(c2&&c2.fx) fxCount=c2.fx; }catch(e){}
-  var room=null;
-  for(var b=1;b<=fxCount;b++){
-    var t=await first(ui.fx(b).fxType$, 1200);
-    if(t===SC.FxType.Reverb){ fxBus=b; break; }
-    if(t===SC.FxType.Room && room===null) room=b;
-  }
+  // reverb bus
+  var fxBus=null, room=null;
+  for(var b=1;b<=fxCount;b++){ var t=await first(ui.fx(b).fxType$,1200); if(t===SC.FxType.Reverb){fxBus=b;break;} if(t===SC.FxType.Room&&room===null) room=b; }
   if(fxBus===null && room!==null) fxBus=room;
   reverbBus=fxBus;
-  if(fxBus===null){ log("  ! No reverb/room FX bus found - reverb sends skipped (set by hand)."); }
-  else { log("Using FX bus "+fxBus+" as reverb"); safe('fx return', function(){ ui.master.fx(fxBus).unmute(); }); }
-  // channels
+  if(fxBus===null) log("  ! No reverb/room FX found - reverb sends skipped.");
+  else { log("Reverb = FX "+fxBus+" (return 0 dB, unmuted)"); safe('fx return', function(){ ui.master.fx(fxBus).setFaderLevelDB(0); ui.master.fx(fxBus).unmute(); }); }
+  // monitor bus
+  safe('monitor master', function(){ ui.master.aux(mon).setFaderLevelDB(MONITOR_MASTER_DB); ui.master.aux(mon).unmute(); log("Monitor = AUX "+mon+" at "+MONITOR_MASTER_DB+" dB"); });
+  for(var f=1; f<=fxCount; f++){ (function(f){ safe('fx->mon', function(){ ui.aux(mon).fx(f).setFaderLevel(0); }); })(f); }
+  log("  FX returns removed from the monitor");
+  var raw=ui.conn;
   CH.forEach(function(c){
+    var id='i.'+(c.n-1), ch=ui.master.input(c.n);
     log("Ch "+c.n+" "+c.name+":");
-    safe('name', function(){ ui.master.input(c.n).setName(c.name); });
+    safe('name', function(){ ch.setName(c.name); });
     safe('gain', function(){ ui.hw(c.n).setGainDB(c.gain); log("  gain "+c.gain+" dB"); });
     safe('phantom', function(){ var on=$('ph'+c.n).checked; ui.hw(c.n).setPhantom(on); log("  phantom "+(on?"ON":"off")); });
+    safe('pan', function(){ ch.setPan(0.5); });
     safe('eq', function(){
-      var eq=ui.master.input(c.n).eq; eq.unbypass();
-      if(c.hpf){ eq.hpf.setFrequency(c.hpf); log("  high-pass "+c.hpf+" Hz"); }
+      var eq=ch.eq; eq.unbypass(); eq.hpf.setFrequency(c.hpf);
+      for(var k=1;k<=4;k++){ var bnd=eq.band(k), e=c.eq[k-1];
+        if(e){ bnd.setFrequency(e[0]); bnd.setQ(e[1]); bnd.setGainDB(e[2]); } else { bnd.setGainDB(0); } }
+      log("  HPF "+c.hpf+" Hz, EQ "+eqStr(c));
     });
-    safe('fader', function(){ ui.master.input(c.n).setFaderLevelDB(c.fader); log("  fader "+c.fader+" dB"); });
-    if(fxBus!==null) safe('fx send', function(){ ui.fx(fxBus).input(c.n).setFaderLevelDB(c.fx); log("  reverb send "+c.fx+" dB"); });
-    safe('unmute', function(){ ui.master.input(c.n).unmute(); log("  unmuted"); });
+    safe('gate', function(){
+      if(c.gate){ var g=c.gate;
+        raw.setd(id+'.gate.thresh', r4(CONV.gateThresh(g.thr)));
+        raw.setd(id+'.gate.depth', r4(CONV.gateDepth(g.depth)));
+        raw.setd(id+'.gate.attack', r4(CONV.gateAttack(g.att)));
+        raw.setd(id+'.gate.hold', r4(CONV.gateHold(g.hold)));
+        raw.setd(id+'.gate.release', r4(CONV.gateRelease(g.rel)));
+        raw.setd(id+'.gate.bypass', 0);
+      } else { raw.setd(id+'.gate.bypass', 1); }
+      log("  gate "+gateStr(c));
+    });
+    safe('comp', function(){ var k=c.comp;
+      raw.setd(id+'.dyn.threshold', r4(CONV.compThresh(k.thr)));
+      raw.setd(id+'.dyn.ratio', r4(CONV.compRatio(k.ratio)));
+      raw.setd(id+'.dyn.attack', r4(CONV.compAttack(k.att)));
+      raw.setd(id+'.dyn.release', r4(CONV.compRelease(k.rel)));
+      raw.setd(id+'.dyn.outgain', r4(CONV.compOutgain(k.mk)));
+      raw.setd(id+'.dyn.softknee', 1);
+      raw.setd(id+'.dyn.bypass', 0);
+      log("  comp "+compStr(c));
+    });
+    for(var f=1; f<=fxCount; f++){ (function(f){ safe('fx send', function(){
+      if(f===fxBus) ui.fx(f).input(c.n).setFaderLevelDB(c.fx); else ui.fx(f).input(c.n).setFaderLevel(0);
+    }); })(f); }
+    if(fxBus!==null) log("  reverb send "+c.fx+" dB");
+    safe('monitor send', function(){ var a=ui.aux(mon).input(c.n); a.pre();
+      if(c.mon===null) a.setFaderLevel(0); else a.setFaderLevelDB(c.mon);
+      log("  monitor "+(c.mon===null?'off':c.mon+' dB')+" (pre-fader)"); });
+    safe('fader', function(){ ch.setFaderLevelDB(c.fader); log("  fader "+c.fader+" dB"); });
+    safe('unmute', function(){ ch.unmute(); });
   });
-  // mute the rest
   var used=CH.map(function(c){return c.n});
   for(var n=1;n<=inputs;n++){ if(used.indexOf(n)<0){ (function(n){ safe('mute '+n, function(){ ui.master.input(n).mute(); }); })(n);} }
   log(inputs>7?("Channels 8-"+inputs+" muted."):"No unused input channels to mute.");
-  log("--- Done. Check the mixer, then press Save as new show + snapshot (or Save snapshot). ---");
+  log("--- Done. Now follow the Show guide tab (line check), then save the snapshot. ---");
   $('btnApply').disabled=false;
 }
 
@@ -3863,17 +4002,20 @@ function buildStrip(opts){
   var num=mk('div','snum',el,opts.master?'MASTER':('CH '+opts.n));
   var nm=mk('div','sname',el,opts.name);
   var fw=mk('div','fwrap',el);
-  var meter=mk('div','meter',fw), mbar=mk('i',null,meter);
+  var meter=mk('div','meter',fw); mk('b','tgt',meter); var mbar=mk('i',null,meter);
   var track=mk('div','track',fw);
   var u=mk('div','unity',track); u.style.bottom=(UNITY*100)+'%';
   var thumb=mk('div','thumb',track);
   var db=mk('div','db',el,'--');
   var mute=mk('button','mutebtn',el,opts.master?'MUTE ALL':'MUTE');
+  var gval=null;
+  if(!opts.master){ var grow=mk('div','grow',el); var gm=mk('button',null,grow,'\u2212'); gval=mk('span',null,grow,'gain'); var gp=mk('button',null,grow,'+');
+    gm.addEventListener('click',function(){ opts.onGain(-2); }); gp.addEventListener('click',function(){ opts.onGain(2); }); }
   var rtrack=null, rthumb=null, rdrag=null;
   if(!opts.master){
     var rv=mk('div','rv',el); mk('span',null,rv,'Rev');
     rtrack=mk('div','rtrack',rv); rthumb=mk('div','rthumb',rtrack);} else { mk('div','rv',el); }
-  var st={el:el,nm:nm,mbar:mbar,thumb:thumb,track:track,db:db,mute:mute,level:0,rlevel:0,muted:false,rthumb:rthumb,rtrack:rtrack,rev:null};
+  var st={gval:gval,el:el,nm:nm,mbar:mbar,thumb:thumb,track:track,db:db,mute:mute,level:0,rlevel:0,muted:false,rthumb:rthumb,rtrack:rtrack,rev:null};
   function place(){ var h=track.clientHeight||1, pad=17; thumb.style.top=(pad+(1-st.level)*(h-2*pad))+'px'; u.style.bottom='auto'; u.style.top=(pad+(1-UNITY)*(h-2*pad))+'px'; }
   st.place=place;
   st.setLevel=function(v){ st.level=v; place(); };
@@ -3899,6 +4041,7 @@ function mixerStart(){
     let st=buildStrip({n:n,name:MIXNAMES[n-1],
       onFader:function(v){ ch.setFaderLevel(v); },
       onMute:function(m){ ch.setMute(m); },
+      onGain:function(d){ ui.hw(n).changeGainDB(d); },
       onRev:function(v){ if(reverbBus!==null){ ui.fx(reverbBus).input(n).setFaderLevel(v); } }
     });
     strips.push(st);
@@ -3906,6 +4049,7 @@ function mixerStart(){
     mixSubs.push(ch.faderLevel$.subscribe(function(v){ if(!st.drag.isActive()){ st.setLevel(v); } }));
     mixSubs.push(ch.faderLevelDB$.subscribe(function(d){ st.db.textContent=fmtDb(d); }));
     mixSubs.push(ch.mute$.subscribe(function(m){ st.setMuted(m); }));
+    mixSubs.push(ui.hw(n).gainDB$.subscribe(function(g){ if(g!==undefined&&!isNaN(g)) st.gval.textContent=Math.round(g)+' dB'; }, function(){}));
     mixSubs.push(ui.vuProcessor.input(n).subscribe(function(v){ if(v) vuLast[n]=v.vuPre; }, function(){}));
   }
   // master
@@ -3947,14 +4091,18 @@ function mixerStart(){
 window.addEventListener('resize', function(){ strips.forEach(function(st){st.place(); st.setR(st.rlevel);}); if(masterStrip) masterStrip.place(); });
 // tabs
 function showTab(name){
-  var m=name==='mixer';
+  var m=name==='mixer', g=name==='guide';
   $('tab-mixer').style.display=m?'flex':'none';
-  $('tab-setup').style.display=m?'none':'block';
-  $('tabMixer').classList.toggle('on',m); $('tabSetup').classList.toggle('on',!m);
+  $('tab-setup').style.display=(!m&&!g)?'block':'none';
+  $('tab-guide').style.display=g?'block':'none';
+  $('tabMixer').classList.toggle('on',m); $('tabSetup').classList.toggle('on',!m&&!g); $('tabGuide').classList.toggle('on',g);
+  window.scrollTo(0,0);
   if(m){ setTimeout(function(){ strips.forEach(function(st){st.place(); st.setR(st.rlevel);}); if(masterStrip) masterStrip.place(); },30); }
 }
 $('tabMixer').onclick=function(){ showTab('mixer'); };
 $('tabSetup').onclick=function(){ showTab('setup'); };
+$('tabGuide').onclick=function(){ showTab('guide'); };
+$('btnGainMode').onclick=function(){ var on=!$('strips').classList.contains('gm'); $('strips').classList.toggle('gm',on); this.classList.toggle('on',on); if(on) showTab('mixer'); };
 // full screen (backup for browsers that ignore the manifest)
 $('btnFull').onclick=async function(){
   try{
