@@ -3,9 +3,46 @@
 <title>Band Mix Dec 6 - Soundcraft Ui</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14171c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-body{font-family:Segoe UI,Arial,sans-serif;background:#14171c;color:#eee;margin:0;padding:20px;max-width:980px;margin:auto}
+html,body{height:100%}
+body{font-family:Segoe UI,Arial,sans-serif;background:#14171c;color:#eee;margin:0;overscroll-behavior:none}
+#tab-setup{padding:14px 20px 40px;max-width:980px;margin:auto}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0c0e11;position:sticky;top:0;z-index:20;padding-top:max(6px,env(safe-area-inset-top))}
+#bar button{font-size:16px;padding:8px 14px;margin:0;border-radius:8px;width:auto}
+#bar .tab{background:#2a303a}#bar .tab.on{background:#2d7ff9}
+#bar .sp{flex:1}
+#dot{width:12px;height:12px;border-radius:50%;background:#777;display:inline-block}
+#dot.ok{background:#1f9d55}#dot.bad{background:#c0392b}
+#tab-mixer{display:none;height:calc(100% - 50px);height:calc(100dvh - 50px);flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
+#strips{flex:1;display:flex;gap:4px;padding:6px;min-height:0;overflow-x:auto}
+.strip{flex:1 1 0;min-width:72px;background:#1f242c;border-radius:10px;display:flex;flex-direction:column;align-items:stretch;padding:4px;min-height:0}
+.strip.master{background:#2a2433;flex:1.1 1 0}
+.sname{text-align:center;font-weight:bold;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
+.snum{text-align:center;color:#8a93a0;font-size:11px}
+.fwrap{flex:1;display:flex;gap:6px;justify-content:center;min-height:60px;padding:4px 0}
+.meter{width:10px;background:#0c0e11;border-radius:4px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(to top,#1f9d55 0%,#1f9d55 70%,#e0b030 85%,#d9382b 100%)}
+.track{width:46px;background:#0c0e11;border-radius:8px;position:relative;touch-action:none}
+.track:before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:4px;margin-left:-2px;background:#3a424e;border-radius:2px}
+.unity{position:absolute;left:0;right:0;height:2px;background:#e0b030;opacity:.7}
+.thumb{position:absolute;left:3px;right:3px;height:34px;margin-top:-17px;background:#cfd6e0;border-radius:6px;border-bottom:4px solid #6b7686;touch-action:none;box-shadow:0 2px 6px #000a}
+.thumb:after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-2px;background:#222}
+.thumb.drag{background:#fff}
+.db{text-align:center;font-family:Consolas,monospace;font-size:14px;padding:2px 0;color:#ddd}
+.mutebtn{font-size:15px!important;padding:10px 0!important;margin:2px 0!important;width:100%!important;background:#2a303a!important}
+.mutebtn.on{background:#c0392b!important}
+.rv{display:flex;align-items:center;gap:4px;font-size:11px;color:#9ab;height:30px}
+.rtrack{flex:1;height:22px;background:#0c0e11;border-radius:11px;position:relative;touch-action:none}
+.rthumb{position:absolute;top:1px;width:28px;height:20px;margin-left:-14px;border-radius:10px;background:#7fb0ff;touch-action:none}
+.rthumb.drag{background:#fff}
+#rotate{display:none;text-align:center;font-size:13px;color:#ffd479;padding:2px}
+@media (orientation:portrait){#rotate{display:block}}
+#mixmsg{padding:6px 10px;color:#ffb3a8;font-size:13px}
 h1{margin:0 0 4px}
 .card{background:#1f242c;border-radius:10px;padding:16px;margin:14px 0}
 button{font-size:22px;padding:16px 28px;margin:6px 8px 6px 0;border:0;border-radius:10px;background:#2d7ff9;color:#fff;cursor:pointer}
@@ -21,8 +58,10 @@ td,th{border-bottom:1px solid #333;padding:6px 8px;text-align:left}
 #log{white-space:pre-wrap;font-family:Consolas,monospace;font-size:13px;background:#0c0e11;padding:10px;border-radius:6px;max-height:260px;overflow:auto}
 .note{color:#ffd479}.small{color:#aaa;font-size:14px}
 </style></head><body>
+<div id="bar"><button class="tab" id="tabMixer">Mixer</button><button class="tab on" id="tabSetup">Setup</button><span class="sp"></span><span id="dot"></span><span id="barStatus" class="small">Not connected</span><button id="btnFull" class="tab">Full screen</button></div>
+<div id="tab-setup">
 <h1>Band Mix - Dec 6, 2026</h1>
-<div class="small">Page version 3</div>
+<div class="small">Page version 4</div>
 <div class="small">Offline page for Soundcraft Ui12 / Ui16 / Ui24R. Nothing here needs the internet.</div>
 
 <div class="card note">
@@ -70,6 +109,14 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 </ul></div>
 
 <div class="card"><b>Log</b><div id="log"></div></div>
+</div><!-- /tab-setup -->
+
+<div id="tab-mixer">
+<div id="rotate">Turn your phone sideways for the best view.</div>
+<div id="mixmsg"></div>
+<div id="strips"></div>
+
+</div>
 
 <script>
 window.SC = (function(){
@@ -3562,14 +3609,14 @@ function Ai(e) {
 }
 //#endregion
 
-return {ConnectionStatus: V, FxType: H, SoundcraftUI: Ei};
+return {ConnectionStatus: V, FxType: H, SoundcraftUI: Ei, vuValueToDB: _i};
 })();
 </script>
 <script>
 (function(){
 var SC = window.SC;
 var $ = function(id){return document.getElementById(id)};
-var ui=null, model=null;
+var ui=null, model=null, reverbBus=null;
 var SNAP = "Band Mix Dec 6";
 // per-channel plan
 var CH = [
@@ -3588,7 +3635,7 @@ CH.forEach(function(c){
   $('chtable').appendChild(tr);
 });
 function log(m,cls){var d=$('log');d.textContent+=m+"\n";d.scrollTop=d.scrollHeight;}
-function setStatus(t,c){var s=$('status');s.textContent=t;s.className=c||'';}
+function setStatus(t,c){var s=$('status');s.textContent=t;s.className=c||'';var b=$('barStatus');if(b)b.textContent=t;var d=$('dot');if(d)d.className=(c||'');}
 function diag(m){ $('diag').textContent = m||''; }
 function envInfo(){
   var ua=navigator.userAgent, m=ua.match(/Chrome\/(\d+)/), f=ua.match(/Firefox\/(\d+)/);
@@ -3653,7 +3700,9 @@ async function doConnect(){
     if(cur){ $('show').value=cur; log("Currently loaded show: "+cur); }
     else { log('Could not read the loaded show; using "Default" (you can edit the show name).'); }
     $('btnApply').disabled=false; $('btnSave').disabled=false; $('btnSaveNew').disabled=false;
+    try{ mixerStart(); }catch(e){ log('Mixer view error: '+(e&&e.message||e)); }
   }catch(e){
+    try{ mixerStop(); }catch(x){}
     setStatus('Failed','bad');
     diag('Library error: '+(e&&e.message||e)+'\n'+envInfo());
     log("Connection FAILED: "+(e&&e.message||e));
@@ -3682,6 +3731,7 @@ async function doApply(){
     if(t===SC.FxType.Room && room===null) room=b;
   }
   if(fxBus===null && room!==null) fxBus=room;
+  reverbBus=fxBus;
   if(fxBus===null){ log("  ! No reverb/room FX bus found - reverb sends skipped (set by hand)."); }
   else { log("Using FX bus "+fxBus+" as reverb"); safe('fx return', function(){ ui.master.fx(fxBus).unmute(); }); }
   // channels
@@ -3778,6 +3828,147 @@ async function doSaveNew(){
   }catch(e){ log("Save failed: "+(e&&e.message||e)); }
   finally { $('btnSave').disabled=false; $('btnSaveNew').disabled=false; }
 }
+
+// ================= Mixer view (channels 1-8 + master) =================
+var NCH=8, MIXNAMES=["Guitar","Keys","Lead Vox","BV 1","BV 2","Drums","Keytar","Ch 8"];
+var UNITY=0.76470588; // fader position that is 0 dB
+var mixSubs=[], strips=[], masterStrip=null, vuFrame=null, vuLast={};
+function fmtDb(db){ if(db===undefined||db===null||isNaN(db)) return '--'; if(db===-Infinity||db<-90) return '-inf'; return (db>0?'+':'')+db.toFixed(1); }
+function mk(tag,cls,parent,txt){var e=document.createElement(tag); if(cls)e.className=cls; if(txt!==undefined)e.textContent=txt; if(parent)parent.appendChild(e); return e;}
+// vertical or horizontal draggable: relative drag from the thumb only
+function makeDrag(track, thumb, vertical, onChange, getVal){
+  var active=false, startPos=0, startVal=0, lastSend=0, pending=null, timer=null;
+  function size(){ var r=track.getBoundingClientRect(); return (vertical? r.height-34 : r.width-28)||1; }
+  function send(v){ var now=Date.now(); pending=v;
+    if(now-lastSend>=45){ lastSend=now; onChange(v); pending=null; }
+    else if(!timer){ timer=setTimeout(function(){ timer=null; if(pending!==null){ lastSend=Date.now(); onChange(pending); pending=null; } }, 50); } }
+  thumb.addEventListener('pointerdown', function(ev){
+    ev.preventDefault(); ev.stopPropagation();
+    active=true; thumb.classList.add('drag'); try{ thumb.setPointerCapture(ev.pointerId); }catch(e){}
+    startPos= vertical? ev.clientY : ev.clientX; startVal=getVal();
+  });
+  thumb.addEventListener('pointermove', function(ev){
+    if(!active) return; ev.preventDefault();
+    var pos= vertical? ev.clientY : ev.clientX, d=pos-startPos, sz=size()||1;
+    var v=startVal + (vertical? -d : d)/sz;
+    v=Math.max(0,Math.min(1,v)); send(v);
+  });
+  function end(ev){ if(!active) return; active=false; thumb.classList.remove('drag');
+    if(pending!==null){ if(timer){clearTimeout(timer);timer=null;} onChange(pending); pending=null; } }
+  thumb.addEventListener('pointerup', end); thumb.addEventListener('pointercancel', end);
+  return { isActive:function(){return active;} };
+}
+function buildStrip(opts){
+  var el=mk('div','strip'+(opts.master?' master':''), $('strips'));
+  var num=mk('div','snum',el,opts.master?'MASTER':('CH '+opts.n));
+  var nm=mk('div','sname',el,opts.name);
+  var fw=mk('div','fwrap',el);
+  var meter=mk('div','meter',fw), mbar=mk('i',null,meter);
+  var track=mk('div','track',fw);
+  var u=mk('div','unity',track); u.style.bottom=(UNITY*100)+'%';
+  var thumb=mk('div','thumb',track);
+  var db=mk('div','db',el,'--');
+  var mute=mk('button','mutebtn',el,opts.master?'MUTE ALL':'MUTE');
+  var rtrack=null, rthumb=null, rdrag=null;
+  if(!opts.master){
+    var rv=mk('div','rv',el); mk('span',null,rv,'Rev');
+    rtrack=mk('div','rtrack',rv); rthumb=mk('div','rthumb',rtrack);} else { mk('div','rv',el); }
+  var st={el:el,nm:nm,mbar:mbar,thumb:thumb,track:track,db:db,mute:mute,level:0,rlevel:0,muted:false,rthumb:rthumb,rtrack:rtrack,rev:null};
+  function place(){ var h=track.clientHeight||1, pad=17; thumb.style.top=(pad+(1-st.level)*(h-2*pad))+'px'; u.style.bottom='auto'; u.style.top=(pad+(1-UNITY)*(h-2*pad))+'px'; }
+  st.place=place;
+  st.setLevel=function(v){ st.level=v; place(); };
+  st.setR=function(v){ st.rlevel=v; if(rthumb){ var w=(rtrack.clientWidth||100); rthumb.style.left=(14+v*(w-28))+'px'; } };
+  st.drag=makeDrag(track,thumb,true,function(v){ st.level=v; place(); opts.onFader(v); }, function(){return st.level;});
+  if(rtrack) st.rdrag=makeDrag(rtrack,rthumb,false,function(v){ st.setR(v); if(opts.onRev) opts.onRev(v); }, function(){return st.rlevel;});
+  mute.addEventListener('click', function(){ opts.onMute(!st.muted); });
+  st.setMuted=function(m){ st.muted=!!m; mute.classList.toggle('on',st.muted); mute.textContent= st.muted? (opts.master?'ALL MUTED':'MUTED') : (opts.master?'MUTE ALL':'MUTE'); };
+  st.setLevel(0);
+  return st;
+}
+function mixerStop(){
+  mixSubs.forEach(function(s){ try{s.unsubscribe()}catch(e){} }); mixSubs=[]; strips=[]; masterStrip=null;
+  if(vuFrame){ cancelAnimationFrame(vuFrame); vuFrame=null; }
+  $('strips').innerHTML='';
+  $('mixmsg').textContent='Not connected. Go to Setup and press Connect.';
+}
+function mixerStart(){
+  mixerStop();
+  $('mixmsg').textContent='';
+  for(let n=1;n<=NCH;n++){
+    let ch=ui.master.input(n);
+    let st=buildStrip({n:n,name:MIXNAMES[n-1],
+      onFader:function(v){ ch.setFaderLevel(v); },
+      onMute:function(m){ ch.setMute(m); },
+      onRev:function(v){ if(reverbBus!==null){ ui.fx(reverbBus).input(n).setFaderLevel(v); } }
+    });
+    strips.push(st);
+    mixSubs.push(ch.name$.subscribe(function(nm){ if(nm) st.nm.textContent=nm; }));
+    mixSubs.push(ch.faderLevel$.subscribe(function(v){ if(!st.drag.isActive()){ st.setLevel(v); } }));
+    mixSubs.push(ch.faderLevelDB$.subscribe(function(d){ st.db.textContent=fmtDb(d); }));
+    mixSubs.push(ch.mute$.subscribe(function(m){ st.setMuted(m); }));
+    mixSubs.push(ui.vuProcessor.input(n).subscribe(function(v){ if(v) vuLast[n]=v.vuPre; }, function(){}));
+  }
+  // master
+  var ms=buildStrip({master:true,name:'Master',
+    onFader:function(v){ ui.master.setFaderLevel(v); },
+    onMute:function(m){ var g=ui.muteGroup('all'); if(m) g.mute(); else g.unmute(); }
+  });
+  masterStrip=ms;
+  mixSubs.push(ui.master.faderLevel$.subscribe(function(v){ if(!ms.drag.isActive()) ms.setLevel(v); }));
+  mixSubs.push(ui.master.faderLevelDB$.subscribe(function(d){ ms.db.textContent=fmtDb(d); }));
+  try{ mixSubs.push(ui.muteGroup('all').state$.subscribe(function(m){ ms.setMuted(m); })); }catch(e){}
+  mixSubs.push(ui.vuProcessor.master().subscribe(function(v){ if(v) vuLast.master=Math.max(v.vuPostL||0,v.vuPostR||0); }, function(){}));
+  // reverb sends: find the reverb bus once, then follow it
+  (async function(){
+    var fxCount=4, bus=reverbBus;
+    if(bus===null){
+      var room=null;
+      for(var b=1;b<=fxCount;b++){ var t=await first(ui.fx(b).fxType$,1200); if(t===SC.FxType.Reverb){bus=b;break;} if(t===SC.FxType.Room&&room===null)room=b; }
+      if(bus===null) bus=room;
+    }
+    reverbBus=bus;
+    if(bus===null){ strips.forEach(function(st){ if(st.rtrack) st.rtrack.style.opacity='.3'; }); log('Mixer view: no reverb bus found, reverb sliders disabled.'); return; }
+    strips.forEach(function(st,i){ var n=i+1;
+      mixSubs.push(ui.fx(bus).input(n).faderLevel$.subscribe(function(v){ if(!st.rdrag.isActive()) st.setR(v); }));
+    });
+  })();
+  // meters, drawn at most ~20 fps
+  function dbToPct(db){ return Math.max(0,Math.min(100,(db+60)/60*100)); }
+  var last=0;
+  function frame(t){
+    vuFrame=requestAnimationFrame(frame);
+    if(t-last<50) return; last=t;
+    strips.forEach(function(st,i){ var v=vuLast[i+1]; if(v!==undefined) st.mbar.style.height=dbToPct(SC.vuValueToDB(v))+'%'; });
+    if(masterStrip&&vuLast.master!==undefined) masterStrip.mbar.style.height=dbToPct(SC.vuValueToDB(vuLast.master))+'%';
+  }
+  vuFrame=requestAnimationFrame(frame);
+  setTimeout(function(){ strips.forEach(function(st){st.place(); st.setR(st.rlevel);}); if(masterStrip) masterStrip.place(); },50);
+}
+window.addEventListener('resize', function(){ strips.forEach(function(st){st.place(); st.setR(st.rlevel);}); if(masterStrip) masterStrip.place(); });
+// tabs
+function showTab(name){
+  var m=name==='mixer';
+  $('tab-mixer').style.display=m?'flex':'none';
+  $('tab-setup').style.display=m?'none':'block';
+  $('tabMixer').classList.toggle('on',m); $('tabSetup').classList.toggle('on',!m);
+  if(m){ setTimeout(function(){ strips.forEach(function(st){st.place(); st.setR(st.rlevel);}); if(masterStrip) masterStrip.place(); },30); }
+}
+$('tabMixer').onclick=function(){ showTab('mixer'); };
+$('tabSetup').onclick=function(){ showTab('setup'); };
+// full screen (backup for browsers that ignore the manifest)
+$('btnFull').onclick=async function(){
+  try{
+    var el=document.documentElement;
+    if(document.fullscreenElement){ await document.exitFullscreen(); return; }
+    if(el.requestFullscreen) await el.requestFullscreen({navigationUI:'hide'});
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else throw new Error('Full screen is not supported here. Use Add to home screen.');
+    try{ await screen.orientation.lock('landscape'); }catch(e){}
+  }catch(e){ log('Full screen: '+(e&&e.message||e)); alert('Full screen did not start: '+(e&&e.message||e)+'\nTry Chrome menu > Add to home screen / Install, then open it from the icon.'); }
+};
+document.addEventListener('fullscreenchange', function(){ $('btnFull').textContent=document.fullscreenElement?'Exit full screen':'Full screen'; });
+mixerStop();
+
 $('btnConnect').onclick=doConnect; $('btnApply').onclick=doApply; $('btnSave').onclick=doSave; $('btnSaveNew').onclick=doSaveNew;
 log("Ready. Join the mixer's Wi-Fi, then press Connect.");
 log(envInfo());
