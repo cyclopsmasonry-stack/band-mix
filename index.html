@@ -55,7 +55,7 @@ body{font-family:Segoe UI,Arial,sans-serif;background:#14171c;color:#eee;margin:
 #tab-guide li{margin:6px 0}
 #tab-guide .box{background:#1f242c;border-radius:10px;padding:12px 16px;margin:10px 0}
 #tab-guide .warn{background:#3a2a14;color:#ffd479}
-.meter .tgt{position:absolute;z-index:2;left:0;right:0;bottom:70%;height:20%;background:rgba(255,255,255,.10);border-top:2px solid #e0b030;border-bottom:2px solid #e0b030;pointer-events:none}
+.meter .tgt{position:absolute;z-index:2;left:0;right:0;bottom:80%;height:10%;background:rgba(255,255,255,.10);border-top:2px solid #e0b030;border-bottom:2px solid #e0b030;pointer-events:none}
 h1{margin:0 0 4px}
 .card{background:#1f242c;border-radius:10px;padding:16px;margin:14px 0}
 button{font-size:22px;padding:16px 28px;margin:6px 8px 6px 0;border:0;border-radius:10px;background:#2d7ff9;color:#fff;cursor:pointer}
@@ -113,16 +113,19 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 
 <div class="card"><b>What the preset also does</b>
 <ul class="small">
-<li>Phantom power OFF on all channels (no condenser mics). Pan centered on 1-7 (one speaker = mono).</li>
-<li>Reverb: uses the mixer's reverb FX, return at 0 dB, not sent to the monitor. Other FX (delay, chorus, room) sends set to off on 1-7.</li>
-<li>Monitor (chosen AUX): sends are pre-fader, vocals forward, drums not in the monitor, monitor level starts at -15 dB.</li>
-<li>Gate only on the backing vocals, gentle (-12 dB, never fully closes). No gate on drums: one mic on the whole kit, a gate would chop cymbals.</li>
+<li><b>Safety limiter</b> on the master and the monitor output: -3 dB threshold, 20:1, 1 ms attack. Stops the speaker and wedge from clipping or blasting. The mixer's internal path can't clip, so this plus sensible gain is the "wall".</li>
+<li><b>Feedback guard:</b> dbx AFS2 feedback suppression turned on for the master and the monitor output (uses whatever AFS mode is set on the mixer).</li>
+<li><b>Lo-fi warmth:</b> master graphic EQ rolls off the top end gently (-1.5 dB at 8k to -5 dB at 20k), adds +1 dB at 200-250 Hz, and cuts sub-rumble/wind below 40 Hz. Each channel also has a gentle 8-10 kHz cut. Vocal presence (2-4 kHz) is left in so words stay clear.</li>
+<li><b>Gentle compression on every channel</b> to round off peaks; gentle gates (never fully closing) on guitar amp, drum mic, backing vocals, keys and keytar to keep hum and hiss down between songs. No gate on lead vocal so words never get chopped.</li>
+<li>High-pass on every channel (40-120 Hz) to stop rumble. Phantom OFF (no condenser mics). Pan centered (one speaker = mono).</li>
+<li>Reverb: the mixer's reverb FX, return at 0 dB with a darker tone (low-cut 200 Hz, -6 dB at 6 kHz), not sent to the monitor. Delay/chorus/room sends off.</li>
+<li>Monitor (chosen AUX): pre-fader, vocals forward, no drums, no reverb, starts at -15 dB, low end trimmed.</li>
 </ul>
-<b>Set by hand (can't be set safely from this page):</b>
+<b>Set by hand (optional, in the mixer's own page &gt; FX):</b>
 <ul class="small">
-<li>Reverb sound: in the mixer's FX page pick a plate or hall with a short-to-medium decay (about 1.2-1.8 s). This page doesn't change FX parameters because their meaning differs per FX type.</li>
-<li>Monitor EQ / high-pass on the AUX output, master EQ and master compressor/limiter.</li>
-<li>Exact gain: the preset starts low on purpose. Raise it at line check (Show guide tab).</li>
+<li>Reverb: pick a <b>plate</b> (or small hall), decay about <b>1.2-1.5 s</b>, LPF / HP damping toward darker. This page doesn't touch FX parameters because their raw scaling isn't documented.</li>
+<li>Slapback on lead vocal (optional lo-fi touch): set an FX bus to Delay, time about <b>100-120 ms</b>, feedback low (1 repeat), then send Lead Vox to it around -20 dB.</li>
+<li>Gains are fixed standard values. At line check, match each instrument with its own volume knob and each singer with mic distance (Show guide tab).</li>
 </ul></div>
 
 <div class="card"><b>Log</b><div id="log"></div></div>
@@ -143,22 +146,20 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 <li>Turn the powered speaker knob up to about <b>halfway</b> and the monitor knob to about <b>a quarter</b>.</li>
 </ol>
 
-<h2>2. Line check: set gain (most important step)</h2>
-<div class="box">Open the <b>Mixer</b> tab. Each channel has a meter next to its fader with a <b>yellow-outlined target band</b>. Goal: when that person plays or sings <b>as loud as they will in the show</b>, the meter jumps into the band (about -18 to -6, aim for -12). It should <b>never</b> hit the top.</div>
-<p>Tap the yellow <b>Gain</b> button at the top. Each channel's MUTE button turns into <b>&minus; &nbsp;28 dB&nbsp; +</b>. Each tap changes gain by <b>2 dB</b>. Tap <b>Gain</b> again when done to get the MUTE buttons back.</p>
-<ul>
-<li>Meter stays below the band at full volume: tap <b>+</b> once or twice, check again.</li>
-<li>Meter hits the top: tap <b>&minus;</b> once or twice, check again.</li>
-<li>In the band: <b>leave it</b>. Gain sets the level going <i>into</i> the mixer; the fader sets how loud it is in the mix. Don't use gain to make things louder in the mix.</li>
-</ul>
-<p>Order (one at a time, everyone else quiet):</p>
+<div class="box"><b>Built-in safety (set by the preset):</b> a limiter on the speaker and the monitor so they can't clip or blast, feedback suppression on both, gentle compressors on every channel, soft gates against hum, and a warm lo-fi tone. Feedback suppression isn't saved in snapshots, so <b>always press Apply outdoor show preset</b> after the mixer powers up.</div>
+
+<h2>2. Line check (most important step)</h2>
+<div class="box"><b>The mixer gains are fixed at standard values. You match your instrument to the mixer, not the other way round.</b><br>Open the <b>Mixer</b> tab. Next to each fader is a meter with a <b>yellow-outlined target box</b> near the top (that's <b>-12 to -6 dB</b>). Play or sing <b>as loud as you will in the show</b>: the peaks should jump into the box. Green going into yellow is perfect. <b>Never red / never touching the top.</b></div>
+<p>One at a time, everyone else quiet:</p>
 <ol>
-<li><b>Drums</b> (ch 6): full kit groove, loudest part.</li>
-<li><b>Guitar</b> (ch 1): amp at show volume, loudest part. Turn the <b>amp</b> down if the stage is too loud, not the mixer.</li>
-<li><b>Keys</b> (ch 2) and <b>Keytar</b> (ch 7): keyboard volume knob at about 75%, play the loudest patch.</li>
-<li><b>Lead Vox</b> (ch 3), then <b>BV 1</b> (4), <b>BV 2</b> (5): sing the loudest chorus, mouth close to the mic.</li>
+<li><b>Keys</b> (ch 2): mixer gain stays at 5 dB, don't touch it. Start the keyboard's own <b>volume knob at about 3/4</b>. Play the <b>loudest patch and loudest part</b>. Peaks below the box: turn the keyboard knob up. Hitting the top: turn it down. Leave the knob there for the whole show.</li>
+<li><b>Keytar</b> (ch 7): same thing. Mixer gain stays at 5 dB. Keytar <b>volume at about 3/4</b>, loudest patch, turn its knob until the peaks hit the box.</li>
+<li><b>Guitar</b> (ch 1, mic on the amp): mixer gain stays at 25 dB. Guitar's own volume knob <b>all the way up</b>. Mic touching or about 1 inch from the amp grille, pointed at the speaker a little off-center. Set the amp loud enough for the band to hear on stage (about <b>1/3 to 1/2 on the amp's master</b> for most combos). Play the loudest part. Hitting the top: <b>turn the amp down</b>. Below the box: turn the amp up a little, or move the mic closer to the center of the speaker.</li>
+<li><b>Drums</b> (ch 6, one mic): mixer gain stays at 20 dB. Mic about <b>2-3 ft above/in front of the kit</b>, aimed between the snare and the kick. Play a loud groove with fills. Hitting the top: move the mic further away. Below the box: move it closer.</li>
+<li><b>Lead Vox</b> (ch 3), then <b>BV 1</b> (4) and <b>BV 2</b> (5): mixer gain stays at 30 dB. Sing the loudest chorus with <b>lips 1-2 inches (a couple of fingers) from the mic</b>, singing straight into the end of it. On big loud notes, <b>pull back to 4-6 inches</b>. Never cup the ball of the mic with your hand (it causes feedback). Quiet singer: get closer (touching the grille is fine).</li>
 </ol>
-<p>Starting gains are set low on purpose (vocals 28, guitar 18, drums 20, keys/keytar 5). Expect to raise vocals a bit.</p>
+<div class="box warn"><b>Only if a singer or the drums are way off</b> after fixing mic distance (peaks never get near the box, or keep hitting the top): tap the yellow <b>Gain</b> button at the top, then <b>&minus;</b> or <b>+</b> on that channel. Each tap is 2 dB. Max 2-3 taps. Tap <b>Gain</b> again to get the MUTE buttons back. Don't use Gain for guitar, keys or keytar: use their own knobs.</div>
+<p><b>Gain vs fader:</b> gain/instrument knob = how hot the signal goes <i>into</i> the mixer (set once at line check). Fader = how loud it is in the mix (that's what you ride during the show).</p>
 
 <h2>3. Monitor check and feedback</h2>
 <ol>
@@ -189,6 +190,8 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 <li><b>Too quiet:</b> master fader up first. Then the powered speaker knob. Leave Gain mode off during the show.</li>
 <li><b>A channel is dead:</b> check its MUTE button (red = muted), the meter (no movement = cable/instrument problem), the instrument's own volume, then the cable.</li>
 <li><b>App says not connected:</b> check the phone is still on the mixer Wi-Fi with Airplane mode on, then Setup &gt; Connect. The mixer keeps playing even if the phone drops.</li>
+<li><b>Sounds squashed / pumping:</b> the limiter is working too hard. Pull the master fader down 2-3 dB and turn the powered speaker knob up instead.</li>
+<li><b>Buzz or hum between songs:</b> check cables and that the guitar amp and keyboards share the same power strip. The soft gates lower hum but can't remove it while someone plays.</li>
 <li><b>Everything went weird:</b> load the snapshot "Band Mix Dec 6" in the mixer page (Shows &gt; Snapshots).</li>
 </ul>
 
@@ -3705,15 +3708,24 @@ var ui=null, model=null, reverbBus=null;
 var SNAP = "Band Mix Dec 6";
 // per-channel plan
 var CH = [
- {n:1,name:"Guitar",  gain:18, fader:-5, hpf:90,  eq:[[250,1.2,-2]],            gate:null, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-30, mon:-15, note:"electric guitar amp, dynamic mic (assumed)"},
- {n:2,name:"Keys",    gain:5,  fader:-5, hpf:40,  eq:[[300,1.0,-1.5]],          gate:null, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keyboard mono out, line"},
- {n:3,name:"Lead Vox",gain:28, fader:0,  hpf:100, eq:[[250,1.2,-2],[3000,1.0,1.5]], gate:null, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-14, mon:-3,  note:"lead vocal, dynamic mic"},
- {n:4,name:"BV 1",    gain:28, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
- {n:5,name:"BV 2",    gain:28, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
- {n:6,name:"Drums",   gain:20, fader:-5, hpf:50,  eq:[[400,1.2,-3],[5000,1.0,1]],  gate:null, comp:{thr:-15,ratio:3,att:20,rel:120,mk:1}, fx:-30, mon:null, note:"one dynamic mic on the kit"},
- {n:7,name:"Keytar",  gain:5,  fader:-8, hpf:80,  eq:[[300,1.0,-1]],            gate:null, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keytar, line"}
+ {n:1,name:"Guitar",  gain:25, fader:-5, hpf:90,  eq:[[250,1.2,-2],[8000,0.7,-3]], gate:{thr:-50,depth:-10,att:2,hold:150,rel:300}, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-30, mon:-15, note:"electric guitar amp, dynamic mic (assumed)"},
+ {n:2,name:"Keys",    gain:5,  fader:-5, hpf:40,  eq:[[300,1.0,-1.5],[10000,0.7,-3]], gate:{thr:-60,depth:-10,att:2,hold:200,rel:400}, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keyboard mono out, line"},
+ {n:3,name:"Lead Vox",gain:30, fader:0,  hpf:100, eq:[[250,1.2,-2],[3000,1.0,1.5],[10000,0.7,-1.5]], gate:null, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-14, mon:-3,  note:"lead vocal, dynamic mic"},
+ {n:4,name:"BV 1",    gain:30, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1],[10000,0.7,-2]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
+ {n:5,name:"BV 2",    gain:30, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1],[10000,0.7,-2]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
+ {n:6,name:"Drums",   gain:20, fader:-5, hpf:50,  eq:[[400,1.2,-3],[9000,0.7,-3]],  gate:{thr:-55,depth:-6,att:1,hold:200,rel:400}, comp:{thr:-15,ratio:3,att:10,rel:120,mk:1}, fx:-30, mon:null, note:"one dynamic mic on the kit"},
+ {n:7,name:"Keytar",  gain:5,  fader:-8, hpf:80,  eq:[[300,1.0,-1],[10000,0.7,-3]], gate:{thr:-60,depth:-10,att:2,hold:200,rel:400}, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keytar, line"}
 ];
 var MONITOR_MASTER_DB = -15;
+// Guardrails + lo-fi tone on output buses (raw paths confirmed from a Ui12 state dump: ohnoitsalobo/soundcraft-ui
+// ui12data_websocket, and eric-silverman/soundcraft-ui-swift GraphicEQ/Dynamics/AuxBusDSP)
+var LIMIT={thr:-3, ratio:20, att:1, rel:150};   // brickwall-style safety limiter on master and monitor
+// 31-band GEQ index: 0=20 1=25 2=31.5 3=40 4=50 5=63 6=80 7=100 8=125 9=160 10=200 11=250 12=315 13=400 14=500
+// 15=630 16=800 17=1k 18=1.25k 19=1.6k 20=2k 21=2.5k 22=3.15k 23=4k 24=5k 25=6.3k 26=8k 27=10k 28=12.5k 29=16k 30=20k
+var MASTER_GEQ={0:-6,1:-5,2:-3,3:-1.5, 10:1,11:1, 26:-1.5,27:-2.5,28:-3.5,29:-4.5,30:-5};  // rumble/wind cut, a touch of warmth, soft top end
+var MON_GEQ={0:-6,1:-6,2:-5,3:-4,4:-3,5:-2,6:-1, 28:-2,29:-3,30:-3};                     // keeps the wedge from booming/hissing
+var REVERB_RETURN={hpf:200, band4:[6000,0.7,-6]};  // dark "Abbey Road" style reverb: no mud, no sizzle
+function geqVal(db){ return lin01(0.5+db/30); }   // GEQ is +/-15 dB (Ui24R manual), 0.5 = flat; linear map ASSUMED
 // ---- converters for gate/compressor raw values (Soundcraft Ui web-app scaling, reverse-engineered by
 // rafavg77/soundcraft-ui24r-tools lib/converters.js, cross-checked with jonathanslenders/ui24r-client) ----
 function lin01(x){ return Math.max(0,Math.min(1,x)); }
@@ -3844,6 +3856,31 @@ async function doApply(){
   for(var f=1; f<=fxCount; f++){ (function(f){ safe('fx->mon', function(){ ui.aux(mon).fx(f).setFaderLevel(0); }); })(f); }
   log("  FX returns removed from the monitor");
   var raw=ui.conn;
+  // ---- guardrails on output buses ----
+  safe('master limiter', function(){ ['l','r'].forEach(function(sd){ var b='m.dyn.'+sd+'.';
+      raw.setd(b+'threshold', r4(CONV.compThresh(LIMIT.thr))); raw.setd(b+'ratio', r4(CONV.compRatio(LIMIT.ratio)));
+      raw.setd(b+'attack', r4(CONV.compAttack(LIMIT.att))); raw.setd(b+'release', r4(CONV.compRelease(LIMIT.rel)));
+      raw.setd(b+'outgain', r4(CONV.compOutgain(0))); raw.setd(b+'softknee', 0); });
+    raw.setd('m.dyn.linked', 1); raw.setd('m.dyn.bypass', 0);
+    log("Master limiter: "+LIMIT.thr+" dB, "+LIMIT.ratio+":1, "+LIMIT.att+" ms / "+LIMIT.rel+" ms"); });
+  safe('master geq', function(){ raw.setd('m.eq.linked', 1);
+    for(var k=0;k<31;k++){ var v=r4(geqVal(MASTER_GEQ[k]||0)); raw.setd('m.eq.peak.l.'+k, v); raw.setd('m.eq.peak.r.'+k, v); }
+    raw.setd('m.eq.bypass', 0); log("Master GEQ: lo-fi warm curve"); });
+  safe('master afs', function(){ raw.setd('m.afs.enabled', 1); log("Master AFS2 feedback suppression ON"); });
+  var ai='a.'+(mon-1)+'.';
+  safe('monitor limiter', function(){
+    raw.setd(ai+'dyn.threshold', r4(CONV.compThresh(LIMIT.thr))); raw.setd(ai+'dyn.ratio', r4(CONV.compRatio(LIMIT.ratio)));
+    raw.setd(ai+'dyn.attack', r4(CONV.compAttack(LIMIT.att))); raw.setd(ai+'dyn.release', r4(CONV.compRelease(LIMIT.rel)));
+    raw.setd(ai+'dyn.outgain', r4(CONV.compOutgain(0))); raw.setd(ai+'dyn.softknee', 0); raw.setd(ai+'dyn.bypass', 0);
+    raw.setd(ai+'gate.bypass', 1);
+    log("Monitor AUX "+mon+" limiter: "+LIMIT.thr+" dB, "+LIMIT.ratio+":1"); });
+  safe('monitor geq', function(){ for(var k=0;k<31;k++){ raw.setd(ai+'eq.peak.'+k, r4(geqVal(MON_GEQ[k]||0))); } raw.setd(ai+'eq.bypass', 0); log("Monitor GEQ: low-end trim"); });
+  safe('monitor afs', function(){ raw.setd(ai+'afs.enabled', 1); log("Monitor AFS2 feedback suppression ON"); });
+  raw.setd('m.gate.bypass', 1);
+  if(fxBus!==null) safe('reverb tone', function(){ var e=ui.master.fx(fxBus).eq; e.unbypass(); e.hpf.setFrequency(REVERB_RETURN.hpf);
+    for(var k=1;k<=3;k++) e.band(k).setGainDB(0);
+    var b4=REVERB_RETURN.band4; e.band(4).setFrequency(b4[0]); e.band(4).setQ(b4[1]); e.band(4).setGainDB(b4[2]);
+    log("Reverb return tone: low-cut "+REVERB_RETURN.hpf+" Hz, "+b4[2]+" dB @ "+b4[0]+" Hz"); });
   CH.forEach(function(c){
     var id='i.'+(c.n-1), ch=ui.master.input(c.n);
     log("Ch "+c.n+" "+c.name+":");
