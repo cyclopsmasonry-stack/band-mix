@@ -74,7 +74,7 @@ td,th{border-bottom:1px solid #333;padding:6px 8px;text-align:left}
 <div id="bar"><button class="tab" id="tabMixer">Mixer</button><button class="tab on" id="tabSetup">Setup</button><button class="tab" id="tabGuide">Show guide</button><button class="tab" id="btnGainMode">Gain</button><span class="sp"></span><span id="dot"></span><span id="barStatus" class="small">Not connected</span><button id="btnFull" class="tab">Full screen</button></div>
 <div id="tab-setup">
 <h1>Band Mix - Dec 6, 2026</h1>
-<div class="small">Page version 5</div>
+<div class="small">Page version 6</div>
 <div class="small">Offline page for Soundcraft Ui12 / Ui16 / Ui24R. Nothing here needs the internet.</div>
 
 <div class="card note">
@@ -95,6 +95,7 @@ Mixer IP: <input type="text" id="ip" value="10.10.1.1">
 <div class="card">
 <b>2.</b> Tick <b>Phantom +48V</b> only for condenser mics (it's off by default; it is applied when you press Apply mix).
 Monitor speaker is on: <select id="monAux" style="font-size:18px;padding:6px;background:#111;color:#fff;border-radius:6px"><option value="1" selected>AUX 1</option><option value="2">AUX 2</option><option value="3">AUX 3</option><option value="4">AUX 4</option><option value="5">AUX 5</option><option value="6">AUX 6</option></select>
+<div style="margin:10px 0;font-size:17px"><label><input type="checkbox" id="ampSim" style="transform:scale(1.4);margin-right:8px"> Guitar amp simulator ON (DigiTech, channel 1 only). Leave unticked for a plain Hi-Z direct sound.</label></div>
 <div style="overflow-x:auto"><table id="chtable"><tr><th>Ch</th><th>Name</th><th>Gain</th><th>Fader</th><th>HPF</th><th>EQ</th><th>Gate</th><th>Comp</th><th>Reverb</th><th>Monitor</th><th>+48V</th></tr></table></div>
 <button id="btnApply" class="orange" disabled>Apply outdoor show preset</button>
 <div class="small">Turn the powered speaker and monitor volume knobs <b>down</b> before pressing. It sets gain, high-pass, EQ, gate, compressor, pan (center), reverb sends, monitor sends and starting faders on channels 1-7, mutes the rest, master -10 dB, monitor -15 dB.</div>
@@ -116,14 +117,15 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 <li><b>Safety limiter</b> on the master and the monitor output: -3 dB threshold, 20:1, 1 ms attack. Stops the speaker and wedge from clipping or blasting. The mixer's internal path can't clip, so this plus sensible gain is the "wall".</li>
 <li><b>Feedback guard:</b> dbx AFS2 feedback suppression turned on for the master and the monitor output (uses whatever AFS mode is set on the mixer).</li>
 <li><b>Lo-fi warmth:</b> master graphic EQ rolls off the top end gently (-1.5 dB at 8k to -5 dB at 20k), adds +1 dB at 200-250 Hz, and cuts sub-rumble/wind below 40 Hz. Each channel also has a gentle 8-10 kHz cut. Vocal presence (2-4 kHz) is left in so words stay clear.</li>
-<li><b>Gentle compression on every channel</b> to round off peaks; gentle gates (never fully closing) on guitar amp, drum mic, backing vocals, keys and keytar to keep hum and hiss down between songs. No gate on lead vocal so words never get chopped.</li>
+<li><b>Gentle compression on every channel</b> to round off peaks; gentle gates (never fully closing) on guitar, drum mic, backing vocals, keys and keytar to keep hum and hiss down between songs (guitar's is very light). No gate on lead vocal so words never get chopped.</li>
 <li>High-pass on every channel (40-120 Hz) to stop rumble. Phantom OFF (no condenser mics). Pan centered (one speaker = mono).</li>
-<li>Reverb: the mixer's reverb FX, return at 0 dB with a darker tone (low-cut 200 Hz, -6 dB at 6 kHz), not sent to the monitor. Delay/chorus/room sends off.</li>
+<li><b>Guitar (no amp):</b> switches the Hi-Z input on for channel 1 (and off for keys on channel 2), gain 12 dB, high-pass 90 Hz, a cut at 250 Hz, a small mid lift at 1.5 kHz and the top end rolled off at about 5 kHz to imitate a guitar speaker. Optional amp simulator: tick the box above.</li>
+<li>Reverb: the mixer's reverb FX is set shorter and darker than factory (time, HF damping, bass, low-pass, high-pass and pre-delay), return at 0 dB with an extra dark tone (low-cut 200 Hz, -6 dB at 6 kHz), not sent to the monitor. Delay/chorus/room sends off.</li>
 <li>Monitor (chosen AUX): pre-fader, vocals forward, no drums, no reverb, starts at -15 dB, low end trimmed.</li>
 </ul>
-<b>Set by hand (optional, in the mixer's own page &gt; FX):</b>
+<b>Set by hand (optional, in the mixer's own page):</b>
 <ul class="small">
-<li>Reverb: pick a <b>plate</b> (or small hall), decay about <b>1.2-1.5 s</b>, LPF / HP damping toward darker. This page doesn't touch FX parameters because their raw scaling isn't documented.</li>
+<li>Reverb length check (30 seconds, optional): the Ui doesn't let apps choose "plate" or "hall" (those are saved presets inside the mixer page), so this page sets the reverb knobs directly. Open the mixer page &gt; FX &gt; Reverb: if the TIME readout isn't about <b>1200-1500 ms</b>, nudge the TIME fader to that. The scale of those knobs isn't documented, so I used small moves from the factory values.</li>
 <li>Slapback on lead vocal (optional lo-fi touch): set an FX bus to Delay, time about <b>100-120 ms</b>, feedback low (1 repeat), then send Lead Vox to it around -20 dB.</li>
 <li>Gains are fixed standard values. At line check, match each instrument with its own volume knob and each singer with mic distance (Show guide tab).</li>
 </ul></div>
@@ -138,7 +140,7 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 
 <h2>1. Before the band plays</h2>
 <ol>
-<li>Plug everything in. Powered speaker and monitor <b>volume knobs all the way down</b>, then power them on <b>last</b> (mixer first, speakers last).</li>
+<li>Plug everything in. <b>Guitar into input 1</b> (Hi-Z jack) and <b>keys into input 2</b>. Powered speaker and monitor <b>volume knobs all the way down</b>, then power them on <b>last</b> (mixer first, speakers last).</li>
 <li>Phone: <b>Airplane mode ON, then Wi-Fi ON</b>, join the mixer's Wi-Fi.</li>
 <li>Open Band Mix from the home-screen icon. <b>Setup</b> tab, press <b>Connect</b>. Wait for "Connected".</li>
 <li>Check "Monitor speaker is on" matches the AUX output your monitor is plugged into (usually AUX 1).</li>
@@ -154,11 +156,12 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 <ol>
 <li><b>Keys</b> (ch 2): mixer gain stays at 5 dB, don't touch it. Start the keyboard's own <b>volume knob at about 3/4</b>. Play the <b>loudest patch and loudest part</b>. Peaks below the box: turn the keyboard knob up. Hitting the top: turn it down. Leave the knob there for the whole show.</li>
 <li><b>Keytar</b> (ch 7): same thing. Mixer gain stays at 5 dB. Keytar <b>volume at about 3/4</b>, loudest patch, turn its knob until the peaks hit the box.</li>
-<li><b>Guitar</b> (ch 1, mic on the amp): mixer gain stays at 25 dB. Guitar's own volume knob <b>all the way up</b>. Mic touching or about 1 inch from the amp grille, pointed at the speaker a little off-center. Set the amp loud enough for the band to hear on stage (about <b>1/3 to 1/2 on the amp's master</b> for most combos). Play the loudest part. Hitting the top: <b>turn the amp down</b>. Below the box: turn the amp up a little, or move the mic closer to the center of the speaker.</li>
+<li><b>Guitar</b> (ch 1, plugged <b>straight into the mixer</b>, no amp): plug it into <b>input 1</b> with a normal guitar cable (the Hi-Z / instrument jack; the preset switches Hi-Z on). Mixer gain stays at 12 dB. Guitar's own <b>volume knob all the way up</b>, strum or play the <b>loudest part</b>. Hitting the top / red: <b>turn the guitar's volume knob down a bit</b> (hot pickups). Peaks stay below the box even at full volume: tap the yellow <b>Gain</b> button, then <b>+</b> once or twice (2 dB each), as a passive guitar can't go any louder than its knob. Hum buzzing when you stop playing: face away from amps, monitors and lights, or turn your volume down on the quiet bits.</li>
 <li><b>Drums</b> (ch 6, one mic): mixer gain stays at 20 dB. Mic about <b>2-3 ft above/in front of the kit</b>, aimed between the snare and the kick. Play a loud groove with fills. Hitting the top: move the mic further away. Below the box: move it closer.</li>
 <li><b>Lead Vox</b> (ch 3), then <b>BV 1</b> (4) and <b>BV 2</b> (5): mixer gain stays at 30 dB. Sing the loudest chorus with <b>lips 1-2 inches (a couple of fingers) from the mic</b>, singing straight into the end of it. On big loud notes, <b>pull back to 4-6 inches</b>. Never cup the ball of the mic with your hand (it causes feedback). Quiet singer: get closer (touching the grille is fine).</li>
 </ol>
 <div class="box warn"><b>Only if a singer or the drums are way off</b> after fixing mic distance (peaks never get near the box, or keep hitting the top): tap the yellow <b>Gain</b> button at the top, then <b>&minus;</b> or <b>+</b> on that channel. Each tap is 2 dB. Max 2-3 taps. Tap <b>Gain</b> again to get the MUTE buttons back. Don't use Gain for guitar, keys or keytar: use their own knobs.</div>
+<div class="box"><b>Guitar without an amp:</b> the preset puts the guitar through a "speaker" voicing (low cut, mid lift, top end rolled off at about 5 kHz) so it doesn't sound thin or fizzy. <b>Optional upgrade:</b> the mixer has a built-in DigiTech guitar amp simulator on channels 1 and 2. To use it: tick "Guitar amp simulator ON" in Setup before Apply, then on the mixer's own page (http://10.10.1.1) tap channel 1 &gt; EDIT &gt; DigiTech, pick a clean amp and its cabinet (or a preset), and keep its GAIN low. A cheap amp-sim / DI pedal (any "amp + cab" DI box) is another good option, but nothing here requires one.</div>
 <p><b>Gain vs fader:</b> gain/instrument knob = how hot the signal goes <i>into</i> the mixer (set once at line check). Fader = how loud it is in the mix (that's what you ride during the show).</p>
 
 <h2>3. Monitor check and feedback</h2>
@@ -191,7 +194,7 @@ New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
 <li><b>A channel is dead:</b> check its MUTE button (red = muted), the meter (no movement = cable/instrument problem), the instrument's own volume, then the cable.</li>
 <li><b>App says not connected:</b> check the phone is still on the mixer Wi-Fi with Airplane mode on, then Setup &gt; Connect. The mixer keeps playing even if the phone drops.</li>
 <li><b>Sounds squashed / pumping:</b> the limiter is working too hard. Pull the master fader down 2-3 dB and turn the powered speaker knob up instead.</li>
-<li><b>Buzz or hum between songs:</b> check cables and that the guitar amp and keyboards share the same power strip. The soft gates lower hum but can't remove it while someone plays.</li>
+<li><b>Buzz or hum between songs:</b> check cables and that the keyboards share the same power strip. Guitar with no amp: turn away from lights, monitors and speakers (single-coil pickups pick up hum). The soft gates lower hum but can't remove it while someone plays.</li>
 <li><b>Everything went weird:</b> load the snapshot "Band Mix Dec 6" in the mixer page (Shows &gt; Snapshots).</li>
 </ul>
 
@@ -3708,8 +3711,8 @@ var ui=null, model=null, reverbBus=null;
 var SNAP = "Band Mix Dec 6";
 // per-channel plan
 var CH = [
- {n:1,name:"Guitar",  gain:25, fader:-5, hpf:90,  eq:[[250,1.2,-2],[8000,0.7,-3]], gate:{thr:-50,depth:-10,att:2,hold:150,rel:300}, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-30, mon:-15, note:"electric guitar amp, dynamic mic (assumed)"},
- {n:2,name:"Keys",    gain:5,  fader:-5, hpf:40,  eq:[[300,1.0,-1.5],[10000,0.7,-3]], gate:{thr:-60,depth:-10,att:2,hold:200,rel:400}, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keyboard mono out, line"},
+ {n:1,name:"Guitar",  gain:12, fader:-5, hpf:90,  eq:[[250,1.2,-2],[1500,0.8,1.5],null,[5000,0.7,-6]], lpf:5500, hiz:true, gate:{thr:-55,depth:-6,att:2,hold:250,rel:500}, comp:{thr:-16,ratio:3,att:15,rel:160,mk:1}, fx:-24, mon:-15, note:"electric guitar plugged straight in (no amp), Hi-Z input"},
+ {n:2,name:"Keys",    gain:5, hiz:false,  fader:-5, hpf:40,  eq:[[300,1.0,-1.5],[10000,0.7,-3]], gate:{thr:-60,depth:-10,att:2,hold:200,rel:400}, comp:{thr:-12,ratio:2,att:20,rel:200,mk:0}, fx:-22, mon:-12, note:"keyboard mono out, line"},
  {n:3,name:"Lead Vox",gain:30, fader:0,  hpf:100, eq:[[250,1.2,-2],[3000,1.0,1.5],[10000,0.7,-1.5]], gate:null, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-14, mon:-3,  note:"lead vocal, dynamic mic"},
  {n:4,name:"BV 1",    gain:30, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1],[10000,0.7,-2]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
  {n:5,name:"BV 2",    gain:30, fader:-5, hpf:120, eq:[[300,1.2,-2],[3000,1.0,1],[10000,0.7,-2]],  gate:{thr:-45,depth:-12,att:2,hold:100,rel:250}, comp:{thr:-20,ratio:3,att:10,rel:150,mk:2}, fx:-16, mon:-6, note:"backing vocal, dynamic mic"},
@@ -3724,6 +3727,10 @@ var LIMIT={thr:-3, ratio:20, att:1, rel:150};   // brickwall-style safety limite
 // 15=630 16=800 17=1k 18=1.25k 19=1.6k 20=2k 21=2.5k 22=3.15k 23=4k 24=5k 25=6.3k 26=8k 27=10k 28=12.5k 29=16k 30=20k
 var MASTER_GEQ={0:-6,1:-5,2:-3,3:-1.5, 10:1,11:1, 26:-1.5,27:-2.5,28:-3.5,29:-4.5,30:-5};  // rumble/wind cut, a touch of warmth, soft top end
 var MON_GEQ={0:-6,1:-6,2:-5,3:-4,4:-3,5:-2,6:-1, 28:-2,29:-3,30:-3};                     // keeps the wedge from booming/hissing
+// Reverb FX parameter values (0..1). Order from the Ui manual (TIME, HF damping, BASS, LPF, HPF) matches the factory defaults
+// (0.5, 0.4, 0.5, 1, 0); par6 = pre-delay (firmware v3+). Physical scaling is NOT documented anywhere -> values are small moves
+// from the factory defaults in the direction the manual describes. Flagged as unverified.
+var REVERB_PARAMS={1:0.40, 2:0.60, 3:0.45, 4:0.75, 5:0.15, 6:0.10};
 var REVERB_RETURN={hpf:200, band4:[6000,0.7,-6]};  // dark "Abbey Road" style reverb: no mud, no sizzle
 function geqVal(db){ return lin01(0.5+db/30); }   // GEQ is +/-15 dB (Ui24R manual), 0.5 = flat; linear map ASSUMED
 // ---- converters for gate/compressor raw values (Soundcraft Ui web-app scaling, reverse-engineered by
@@ -3744,7 +3751,7 @@ var CONV={
   compOutgain:function(db){return lin01((db+24)/72);}
 };
 function r4(x){return Math.round(x*10000)/10000;}
-function eqStr(c){ return c.eq.map(function(e){return (e[2]>0?'+':'')+e[2]+' dB @ '+(e[0]>=1000?(e[0]/1000)+'k':e[0])+'Hz';}).join(', '); }
+function eqStr(c){ return c.eq.filter(Boolean).map(function(e){return (e[2]>0?'+':'')+e[2]+' dB @ '+(e[0]>=1000?(e[0]/1000)+'k':e[0])+'Hz';}).join(', ')+(c.lpf?', low-pass '+(c.lpf/1000)+'k':''); }
 function gateStr(c){ return c.gate? ('on: '+c.gate.thr+' dB, depth '+c.gate.depth+' dB, hold '+c.gate.hold+' ms, rel '+c.gate.rel+' ms') : 'off'; }
 function compStr(c){ var k=c.comp; return k.ratio+':1 at '+k.thr+' dB, att '+k.att+' ms, rel '+k.rel+' ms, makeup '+(k.mk>0?'+':'')+k.mk+' dB'; }
 var MASTER_DB = -10;
@@ -3837,6 +3844,7 @@ async function doApply(){
   if(!model){ alert('Could not detect the mixer model yet, so gain cannot be set safely. Press Connect again, wait a few seconds, then retry.'); log('Apply stopped: mixer model unknown.'); return; }
   if(!confirm('Apply the outdoor show preset to channels 1-7?\n\nTurn the powered speaker and the monitor volume DOWN first.\nThis replaces gain, EQ, gate, compressor, reverb and monitor settings on channels 1-7.')){ log('Apply cancelled.'); return; }
   $('btnApply').disabled=true;
+  var raw0=ui.conn;
   log("--- Applying outdoor show preset ("+model+") ---");
   var caps=null; try{ caps=await first(ui.deviceInfo.capabilities$, 1500); }catch(e){}
   var inputs=(caps&&caps.input)||12, fxCount=(caps&&caps.fx)||4, auxCount=(caps&&caps.aux)||4;
@@ -3846,11 +3854,15 @@ async function doApply(){
   safe('master', function(){ ui.master.setFaderLevelDB(MASTER_DB); log("Master fader "+MASTER_DB+" dB"); });
   // reverb bus
   var fxBus=null, room=null;
-  for(var b=1;b<=fxCount;b++){ var t=await first(ui.fx(b).fxType$,1200); if(t===SC.FxType.Reverb){fxBus=b;break;} if(t===SC.FxType.Room&&room===null) room=b; }
-  if(fxBus===null && room!==null) fxBus=room;
+  var fxTypeFound=null;
+  for(var b=1;b<=fxCount;b++){ var t=await first(ui.fx(b).fxType$,1200); if(t===SC.FxType.Reverb){fxBus=b;fxTypeFound=t;break;} if(t===SC.FxType.Room&&room===null) room=b; }
+  if(fxBus===null && room!==null){ fxBus=room; fxTypeFound=SC.FxType.Room; }
   reverbBus=fxBus;
   if(fxBus===null) log("  ! No reverb/room FX found - reverb sends skipped.");
-  else { log("Reverb = FX "+fxBus+" (return 0 dB, unmuted)"); safe('fx return', function(){ ui.master.fx(fxBus).setFaderLevelDB(0); ui.master.fx(fxBus).unmute(); }); }
+  else { log("Reverb = FX "+fxBus+" (return 0 dB, unmuted)");
+    if(fxTypeFound===SC.FxType.Reverb){ safe('reverb params', function(){ for(var q=1;q<=6;q++){ raw0.setd('f.'+(fxBus-1)+'.par'+q, r4(REVERB_PARAMS[q])); }
+      log("  Reverb FX settings: time 0.40, HF damping 0.60, bass 0.45, low-pass 0.75, high-pass 0.15, pre-delay 0.10 (0-1 scale, shorter/darker than factory)"); }); }
+    else log("  ! That FX slot is a Room, not a Reverb: its settings were left alone."); safe('fx return', function(){ ui.master.fx(fxBus).setFaderLevelDB(0); ui.master.fx(fxBus).unmute(); }); }
   // monitor bus
   safe('monitor master', function(){ ui.master.aux(mon).setFaderLevelDB(MONITOR_MASTER_DB); ui.master.aux(mon).unmute(); log("Monitor = AUX "+mon+" at "+MONITOR_MASTER_DB+" dB"); });
   for(var f=1; f<=fxCount; f++){ (function(f){ safe('fx->mon', function(){ ui.aux(mon).fx(f).setFaderLevel(0); }); })(f); }
@@ -3888,11 +3900,24 @@ async function doApply(){
     safe('gain', function(){ ui.hw(c.n).setGainDB(c.gain); log("  gain "+c.gain+" dB"); });
     safe('phantom', function(){ var on=$('ph'+c.n).checked; ui.hw(c.n).setPhantom(on); log("  phantom "+(on?"ON":"off")); });
     safe('pan', function(){ ch.setPan(0.5); });
+    if(c.n<=2) safe('hiz', function(){
+      var on=!!c.hiz; raw.setd('i.'+(c.n-1)+'.hiz', on?1:0); if(model==='ui24') raw.setd('hw.'+(c.n-1)+'.hiz', on?1:0);
+      log("  Hi-Z input "+(on?"ON":"off")); });
+    var ampOn=false;
+    if(c.n===1) safe('amp sim', function(){ ampOn=$('ampSim').checked; raw.setd('i.0.digitech.enabled', ampOn?1:0);
+      log("  DigiTech amp sim "+(ampOn?"ON (pick the amp/cab on the mixer page)":"off (plain direct sound)")); });
     safe('eq', function(){
       var eq=ch.eq; eq.unbypass(); eq.hpf.setFrequency(c.hpf);
-      for(var k=1;k<=4;k++){ var bnd=eq.band(k), e=c.eq[k-1];
+      var bands=c.eq.slice();
+      if(c.n===1 && ampOn){ bands=[bands[0],null,null,null]; }   // the amp sim already includes a speaker cabinet
+      else if(model==='ui24' && c.lpf){ bands[3]=null; }          // Ui24R has a real low-pass filter, use it instead of band 4
+      for(var k=1;k<=4;k++){ var bnd=eq.band(k), e=bands[k-1];
         if(e){ bnd.setFrequency(e[0]); bnd.setQ(e[1]); bnd.setGainDB(e[2]); } else { bnd.setGainDB(0); } }
-      log("  HPF "+c.hpf+" Hz, EQ "+eqStr(c));
+      if(model==='ui24'){
+        if(c.lpf && !ampOn){ eq.lpf.setFrequency(c.lpf); eq.lpf.setSlope(12); log("  low-pass "+c.lpf+" Hz, 12 dB/oct"); }
+        else { eq.lpf.setFrequency(22050); }
+      }
+      log("  HPF "+c.hpf+" Hz, EQ "+eqStr(c)+(c.n===1&&ampOn?" (amp sim: only the 250 Hz cut kept)":""));
     });
     safe('gate', function(){
       if(c.gate){ var g=c.gate;
