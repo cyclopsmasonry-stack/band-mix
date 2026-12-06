@@ -22,6 +22,7 @@ td,th{border-bottom:1px solid #333;padding:6px 8px;text-align:left}
 .note{color:#ffd479}.small{color:#aaa;font-size:14px}
 </style></head><body>
 <h1>Band Mix - Dec 6, 2026</h1>
+<div class="small">Page version 3</div>
 <div class="small">Offline page for Soundcraft Ui12 / Ui16 / Ui24R. Nothing here needs the internet.</div>
 
 <div class="card note">
@@ -46,9 +47,14 @@ Mixer IP: <input type="text" id="ip" value="10.10.1.1">
 </div>
 
 <div class="card">
-<b>3.</b> Save as snapshot. Show: <input type="text" id="show" value="Default"> Snapshot: <b>Band Mix Dec 6</b><br>
+<b>3.</b> Save. Snapshot name is always <b>Band Mix Dec 6</b>.<br>
+Current / existing show: <input type="text" id="show" value="Default"><br>
 <button id="btnSave" class="green" disabled>Save snapshot</button>
-<div class="small">Saves the whole current mixer state. Only the snapshot named "Band Mix Dec 6" is touched; other snapshots are never overwritten. If it already exists, you'll be asked first.</div>
+<div class="small">Saves the current mixer state into that show. Only a snapshot named "Band Mix Dec 6" is touched. If it already exists, you'll be asked first.</div>
+<br>
+New show name: <input type="text" id="newShow" value="Band Dec 6"><br>
+<button id="btnSaveNew" class="green" disabled>Save as new show + snapshot</button>
+<div class="small">There is no documented "create show" command for this mixer. This button tries saving the snapshot into the new show name, then checks the mixer's show list. If the mixer doesn't create the show, the page will say so, and nothing already on the mixer is overwritten. You would then create the show in the mixer's own page (Shows menu) and use Save snapshot.</div>
 </div>
 
 <div class="card"><b>Other settings (all channels 1-7 unless noted)</b>
@@ -3618,7 +3624,7 @@ function safe(label, fn){ try{ fn(); return true; }catch(e){ log("  ! "+label+" 
 async function doConnect(){
   var ip=$('ip').value.trim();
   if(!ip){setStatus('Enter an IP','bad');return;}
-  $('btnConnect').disabled=true; $('btnApply').disabled=true; $('btnSave').disabled=true;
+  $('btnConnect').disabled=true; $('btnApply').disabled=true; $('btnSave').disabled=true; $('btnSaveNew').disabled=true;
   setStatus('Connecting to '+ip+'...','');
   log("Connecting to ws://"+ip+" ...");
   try{ if(ui){ try{await ui.disconnect();}catch(e){} ui=null; } }catch(e){}
@@ -3646,7 +3652,7 @@ async function doConnect(){
     var cur=await first(ui.shows.currentShow$, 3000, function(v){return !!v});
     if(cur){ $('show').value=cur; log("Currently loaded show: "+cur); }
     else { log('Could not read the loaded show; using "Default" (you can edit the show name).'); }
-    $('btnApply').disabled=false; $('btnSave').disabled=false;
+    $('btnApply').disabled=false; $('btnSave').disabled=false; $('btnSaveNew').disabled=false;
   }catch(e){
     setStatus('Failed','bad');
     diag('Library error: '+(e&&e.message||e)+'\n'+envInfo());
@@ -3696,43 +3702,99 @@ async function doApply(){
   var used=CH.map(function(c){return c.n});
   for(var n=1;n<=inputs;n++){ if(used.indexOf(n)<0){ (function(n){ safe('mute '+n, function(){ ui.master.input(n).mute(); }); })(n);} }
   log(inputs>7?("Channels 8-"+inputs+" muted."):"No unused input channels to mute.");
-  log("--- Done. Check the mixer, then press Save snapshot. ---");
+  log("--- Done. Check the mixer, then press Save as new show + snapshot (or Save snapshot). ---");
   $('btnApply').disabled=false;
 }
 
+async function listShows(){
+  ui.shows.refreshShows();
+  var shows=await first(ui.shows.shows$, 4000, function(v){return v && Object.keys(v).length>0});
+  return shows||{};
+}
+async function confirmSaved(show){
+  ui.shows.refreshShows();
+  return await first(ui.shows.shows$, 4000, function(v){return v && v[show] && v[show].snapshots && v[show].snapshots.indexOf(SNAP)>=0});
+}
 async function doSave(){
   if(!ui) return;
   var show=$('show').value.trim()||"Default";
-  $('btnSave').disabled=true;
+  $('btnSave').disabled=true; $('btnSaveNew').disabled=true;
   try{
-    ui.shows.refreshShows();
-    var shows=await first(ui.shows.shows$, 4000, function(v){return v && Object.keys(v).length>0});
-    if(!shows){ log("Could not read the list of shows from the mixer."); if(!confirm('Could not read the show list. Save "'+SNAP+'" into show "'+show+'" anyway?')){ $('btnSave').disabled=false; return; } shows={}; }
+    var shows=await listShows();
     var names=Object.keys(shows);
-    log("Shows on mixer: "+(names.join(", ")||"(none)"));
-    if(names.length && names.indexOf(show)<0){
-      if(!confirm('Show "'+show+'" was not found on the mixer (found: '+names.join(', ')+'). Save the snapshot into "'+show+'" anyway?')){ log("Cancelled."); $('btnSave').disabled=false; return; }
+    if(!names.length){ log("Could not read the list of shows from the mixer."); if(!confirm('Could not read the show list. Save "'+SNAP+'" into show "'+show+'" anyway?')){ log("Cancelled."); return; } }
+    else {
+      log("Shows on mixer: "+names.join(", "));
+      if(names.indexOf(show)<0){
+        if(!confirm('Show "'+show+'" was not found on the mixer (found: '+names.join(', ')+'). Save the snapshot into "'+show+'" anyway? This may not create a new show.')){ log("Cancelled."); return; }
+      }
     }
     var snaps=(shows[show]&&shows[show].snapshots)||[];
     log('Existing snapshots in "'+show+'": '+(snaps.join(", ")||"(none)"));
     if(snaps.indexOf(SNAP)>=0){
-      if(!confirm('A snapshot named "'+SNAP+'" already exists in show "'+show+'". Overwrite it?')){ log("Cancelled - nothing saved."); $('btnSave').disabled=false; return; }
+      if(!confirm('A snapshot named "'+SNAP+'" already exists in show "'+show+'". Overwrite it?')){ log("Cancelled - nothing saved."); return; }
     }
     ui.shows.saveSnapshot(show, SNAP);
     log('Saving snapshot "'+SNAP+'" in show "'+show+'" ...');
     await sleep(1500);
-    ui.shows.refreshShows();
-    var after=await first(ui.shows.shows$, 3000, function(v){return v && v[show] && v[show].snapshots.indexOf(SNAP)>=0});
+    var after=await confirmSaved(show);
     if(after) { log('SAVED: "'+SNAP+'" is in show "'+show+'". Load it tomorrow from the mixer\'s Shows / Snapshots menu.'); alert('Saved snapshot "'+SNAP+'" in show "'+show+'".'); }
     else { log('Sent the save command, but could not confirm it in the snapshot list. Check the mixer\'s Shows menu.'); }
   }catch(e){ log("Save failed: "+(e&&e.message||e)); }
-  $('btnSave').disabled=false;
+  finally { $('btnSave').disabled=false; $('btnSaveNew').disabled=false; }
 }
-$('btnConnect').onclick=doConnect; $('btnApply').onclick=doApply; $('btnSave').onclick=doSave;
+async function doSaveNew(){
+  if(!ui) return;
+  var show=$('newShow').value.trim()||"Band Dec 6";
+  $('btnSave').disabled=true; $('btnSaveNew').disabled=true;
+  try{
+    var shows=await listShows();
+    var names=Object.keys(shows);
+    log("Shows on mixer: "+(names.join(", ")||"(none)"));
+    if(names.indexOf(show)>=0){
+      var snaps=(shows[show]&&shows[show].snapshots)||[];
+      log('Show "'+show+'" already exists. Snapshots: '+(snaps.join(", ")||"(none)"));
+      if(snaps.indexOf(SNAP)>=0){
+        if(!confirm('Show "'+show+'" already exists, and it already has a snapshot named "'+SNAP+'". Overwrite that snapshot? The show itself will not be replaced.')){ log("Cancelled - nothing saved."); return; }
+      } else {
+        if(!confirm('Show "'+show+'" already exists. Save snapshot "'+SNAP+'" into that existing show? The show itself will not be replaced.')){ log("Cancelled - nothing saved."); return; }
+      }
+    } else {
+      log('Show "'+show+'" is not on the mixer. There is no documented command to create a show. Trying saveSnapshot into that name, then checking the list...');
+    }
+    ui.shows.saveSnapshot(show, SNAP);
+    log('Saving snapshot "'+SNAP+'" in show "'+show+'" ...');
+    await sleep(2000);
+    var after=await confirmSaved(show);
+    if(after){
+      var created=names.indexOf(show)<0;
+      log((created?'CREATED AND SAVED: ':'SAVED: ')+'show "'+show+'", snapshot "'+SNAP+'". Load it tomorrow from the mixer\'s Shows / Snapshots menu.');
+      alert((created?'Created show "'+show+'" and saved snapshot "'+SNAP+'".':'Saved snapshot "'+SNAP+'" in existing show "'+show+'".'));
+    } else {
+      var msg='The mixer did not create a show named "'+show+'". The library has no create-show command, and saving a snapshot into a new name was not enough. Nothing existing was overwritten.\n\nDo this in the mixer page at http://10.10.1.1: open Shows, create a new show named "'+show+'", then come back here and press Save snapshot (put that name in the show box).';
+      log(msg);
+      alert(msg);
+    }
+  }catch(e){ log("Save failed: "+(e&&e.message||e)); }
+  finally { $('btnSave').disabled=false; $('btnSaveNew').disabled=false; }
+}
+$('btnConnect').onclick=doConnect; $('btnApply').onclick=doApply; $('btnSave').onclick=doSave; $('btnSaveNew').onclick=doSaveNew;
 log("Ready. Join the mixer's Wi-Fi, then press Connect.");
 log(envInfo());
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
-  navigator.serviceWorker.register('sw.js').then(function(){ log('Saved for offline use: you can reopen this page later with no internet.'); }).catch(function(e){ log('Offline save not available: '+(e&&e.message||e)); });
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    log('Saved for offline use: you can reopen this page later with no internet.');
+    reg.addEventListener('updatefound', function(){
+      var w=reg.installing;
+      if(!w) return;
+      w.addEventListener('statechange', function(){
+        if(w.state==='installed' && navigator.serviceWorker.controller){
+          log('A newer version of this page is ready. Reloading...');
+          location.reload();
+        }
+      });
+    });
+  }).catch(function(e){ log('Offline save not available: '+(e&&e.message||e)); });
 }
 })();
 </script></body></html>
